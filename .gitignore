@@ -9,3 +9,13 @@ test-results/
 !.env.example
 *.log
 .DS_Store
+# TEKMERION local runtime and generated outputs
+.tekmerion/
+artifacts/
+experiments/results/local/
+
+# Local key material
+*.key
+*.pem
+*.p12
+*.pfx
