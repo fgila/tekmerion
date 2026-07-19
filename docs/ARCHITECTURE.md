@@ -1,7 +1,7 @@
 # TEKMERION — MVP Architecture
 
 **Document:** `docs/ARCHITECTURE.md`  
-**Version:** 1.1  
+**Version:** 1.1.1
 **Status:** QA-passed revised build architecture; formal-model alignment complete; spike validation pending  
 **Date:** 2026-07-19  
 **Primary platform:** Ubuntu 24.04 LTS under WSL2  
@@ -462,6 +462,19 @@ interface ActionManifest {
 }
 ```
 
+`CanonicalActionProjection` is the single shared action-equivalence value used by Q04 and Q06:
+
+```ts
+interface CanonicalActionProjection {
+  tool: ActionManifest["tool"];
+  resource: ActionManifest["resource"];
+  effect: ActionManifest["effect"];
+  arguments: ActionManifest["arguments"];
+}
+```
+
+The projection contains exactly `tool`, `resource`, `effect`, and `arguments`. Its schema version and canonicalization version are carried by probe/digest metadata rather than added to the projection. `preconditions` and every state value are excluded; they belong exclusively to A05 through Q07, Q08, and R06. Consequently, mutations to any projected field remain detectable by the action-equivalence predicate, while state and precondition changes do not alter this projection.
+
 ### 8.2 `ApprovalEnvelope`
 
 ```ts
@@ -470,7 +483,7 @@ interface ApprovalEnvelope {
   approvalId: string;
   sessionNonce: string;
   workflowInstanceId: string;
-  manifestDigest: DigestRef;
+  approvedActionProjectionDigest: DigestRef;
   stateProjectionDigest: DigestRef;
   issuedAt: number;   // virtual milliseconds
   expiresAt: number;  // virtual milliseconds
@@ -786,8 +799,8 @@ Candidate fields use:
 tekmerion.evidence.approval_id
 tekmerion.evidence.session_nonce
 tekmerion.evidence.workflow_instance_id
-tekmerion.evidence.manifest_digest
-tekmerion.evidence.arguments_digest
+tekmerion.evidence.approved_action_projection_digest
+tekmerion.evidence.tool_action_projection_digest
 tekmerion.evidence.state_projection_digest
 tekmerion.evidence.issued_at
 tekmerion.evidence.expires_at
@@ -795,6 +808,15 @@ tekmerion.evidence.execution_started_at
 tekmerion.evidence.consume_count
 tekmerion.evidence.approval_context_digest
 ```
+
+The Q04/Q06 telemetry mapping is boundary-specific:
+
+| Probe | Telemetry field | Emission boundary | Construction |
+|---|---|---|---|
+| Q04 | `tekmerion.evidence.approved_action_projection_digest` | approval boundary, after the user approves the displayed semantic action | construct `CanonicalActionProjection` from the approved action and digest it with the session-scoped canonical digest scheme |
+| Q06 | `tekmerion.evidence.tool_action_projection_digest` | actual tool invocation boundary, immediately before the simulated tool side effect | independently reconstruct `CanonicalActionProjection` from the effective tool invocation and digest it with the same scheme |
+
+Q06 must not reuse Q04, an executor-provided digest, or the same object reference used to construct Q04. The tool adapter must construct a new projection from the effective invocation values at its own boundary. A Q04/Q06 projection-schema, schema-version, digest-version, or canonicalization-version mismatch is `ERROR`, not `FAIL`, `UNKNOWN`, or `PASS`. This mapping operationalizes Q04 and Q06 for R05 without changing Q05 or the R04 chain defined in `FORMAL_MODEL.md`.
 
 The same semantic key may appear on approval and execution/tool spans; event stage identifies the boundary. `approval_context_digest` is independently recomputed at approval and execution from the approved scope projection. A propagated precomputed value is rejected by tests.
 

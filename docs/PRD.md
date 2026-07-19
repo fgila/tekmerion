@@ -5,12 +5,13 @@
 > **Track:** OpenAI Build Week 2026 — Developer Tools  
 > **Repository:** `/home/gila/code/tekmerion`  
 > **Target file:** `docs/PRD.md`  
-> **Version:** 1.1  
+> **Version:** 1.1.1
 > **Date:** 2026-07-19  
 > **Owner:** Fer  
 > **Status:** QA-passed revised specification; formal-model alignment complete; implementation evidence pending  
 > **QA date:** 2026-07-19  
 > **Product direction:** Frozen by `docs/PRODUCT_BRIEF.md`
+> **Correction note:** Version 1.1.1 adds the Formal Model to the source-of-truth hierarchy; no product behavior or acceptance criteria changed.
 
 ---
 
@@ -85,11 +86,12 @@ The project uses the following governance order:
 1. `docs/PRODUCT_BRIEF.md` — product identity, wedge, claims, and boundaries.
 2. `docs/PRD.md` — user-facing behavior, functional scope, and acceptance criteria.
 3. `docs/NFR.md` — measurable non-functional constraints.
-4. `docs/EXPERIMENT.md` — scientific protocol and quantitative gates.
-5. `docs/THREAT_MODEL.md` — assets, trust boundaries, abuse cases, and mitigations.
-6. `docs/ARCHITECTURE.md` — components, interfaces, data flow, and stack.
-7. `PLAN.md` — execution order, checkpoints, kill gates, and submission schedule.
-8. `AGENTS.md` — binding operating instructions for Codex inside the repository.
+4. `docs/FORMAL_MODEL.md` — normative obligations, probes, predicates, selection semantics, cost, tie-break, and verdict precedence.
+5. `docs/EXPERIMENT.md` — scientific protocol and quantitative gates.
+6. `docs/THREAT_MODEL.md` — assets, trust boundaries, abuse cases, and mitigations.
+7. `docs/ARCHITECTURE.md` — components, interfaces, data flow, and stack.
+8. `PLAN.md` — execution order, checkpoints, kill gates, and submission schedule.
+9. `AGENTS.md` — binding operating instructions for Codex inside the repository.
 
 A code change must not silently redefine the hero guarantee, proof-surface semantics, minimality claim, privacy position, or model/verifier boundary.
 
