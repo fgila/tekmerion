@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.tekmerion/
+artifacts/
+coverage/
+dist/
+playwright-report/
+test-results/
+
+# P0 scanner is a separately reviewed checkpoint artifact.
+scripts/scan-secrets.mjs

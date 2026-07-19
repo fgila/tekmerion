@@ -1,0 +1,13 @@
+{
+  "name": "@tekmerion/telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/core": "2.9.0",
+    "@opentelemetry/sdk-trace-base": "2.9.0",
+    "@tekmerion/domain": "0.1.0"
+  }
+}

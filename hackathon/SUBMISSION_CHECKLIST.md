@@ -10,37 +10,55 @@ Unchecked items are pending. This checklist must not be used as evidence that an
 - [x] Corrected specification commit `ce7cfce` is preserved by `spec-v1.1.1`.
 - [x] Human hierarchy and `CanonicalActionProjection` decisions are recorded.
 - [x] Pre-existing product research and concept development are disclosed.
-- [x] README and governance/submission files make no implementation-result claim.
-- [x] K0 secret scan and scope validations have been run by Codex.
 - [x] Scanner traversal remediation and its isolated contract suite passed.
-- [x] Human has reviewed and approved the complete P0 diff at K0.
+- [x] Human reviewed and approved K0.
 - [x] Approved P0 files are committed in the atomic P0 checkpoint.
-- [x] P0 is complete; P1 has not started.
+- [x] P0 was complete before P1A began.
 
-## Environment
+## Environment and dependency baseline
 
 - [x] Reference platform is Ubuntu 24.04 LTS under WSL2.
-- [x] Reference runtime is Node.js `24.15.0` and npm `11.12.1` through explicit nvm activation.
-- [x] Non-login WSL may resolve to system Node.js 18/npm 9; no global shell or system Node replacement is required.
-- [ ] Clean-clone installation and validation have been rehearsed after implementation exists.
+- [x] Node.js `24.15.0` and npm `11.12.1` are enforced through explicit nvm activation and runtime checks.
+- [x] Exact workspace dependency versions and lockfile integrity data exist.
+- [x] `npm ci` was rerun successfully on the P1A lockfile.
+- [x] Direct dependency purposes and licenses are inventoried.
+- [x] Production audit has zero high/critical findings.
+- [x] The moderate PostCSS advisory is explicitly accepted temporarily for P1A.
+- [ ] Human reviews the transitive-license inventory before release.
 
-## Implementation and validation — future
+## P1A deterministic baseline — human-approved closure
 
-- [ ] P1 vertical slice passes K1.
+- [x] One compliant and one matched FF01 manifest-drift execution run in memory.
+- [x] Pair members share request, seed, virtual schedule, stages, event count, success status, and baseline telemetry.
+- [x] OpenTelemetry emits one root topology and five local baseline JSONL stage records per run.
+- [x] Baseline schema permits only the four approved semantic attribute names and fixed stage contracts.
+- [x] Telemetry ingestion rejects invalid UTF-8, invalid Unicode, duplicate JSON keys, ambiguous or unsafe paths, symlinks, and unsupported entry types before opening them.
+- [x] Normalization enforces exact rules and diagnostics, rejects inconsistent completeness, removes identifiers/timestamps, and is locale-independent.
+- [x] Control-plane divergence is isolated from telemetry, normalization, and proof assessment.
+- [x] A04 deterministically returns `UNKNOWN`; the hero returns `UNKNOWN`; product status is `UNTESTABLE WITH CURRENT EVIDENCE`.
+- [x] All 78 unit, integration, privacy, isolation, semantic-baseline, and replay tests pass.
+- [x] Normalizer non-degeneracy and counterfactual ground-truth-isolation suites pass.
+- [x] The exact prospective-commit Git tree passes clean-room installation, validation, verification, build, dependency listing, and secret scanning.
+- [x] Next.js health shell builds with telemetry disabled; npm run judge builds before starting a localhost-only server.
+- [x] Secret scan reports zero findings.
+- [x] Human technically reviews and approves the P1A logic and tests.
+
+## P1B and later — not started
+
+- [ ] K1 proof-surface vertical slice passes.
 - [ ] FF01–FF04 scenario and leakage gates pass.
 - [ ] Live and recorded GPT-5.6 paths are validated and labeled.
 - [ ] Exact selector oracle, equal-cost class, tie-break, and verifier truth table pass.
 - [ ] Synthesis, held-out, ablation, privacy, behavior, and performance gates pass.
 - [ ] PatchSpec/Codex/human-review path passes.
-- [ ] Judge UI and no-key replay pass.
+- [ ] Full judge UI and no-key replay pass.
 - [ ] Full release command set passes.
-- [ ] No unresolved secret or raw-content finding remains.
 - [ ] Final limitations and assumptions are documented.
 
 ## Submission assets — future
 
 - [ ] Final README is complete.
-- [ ] Judge guide reflects the implemented path.
+- [ ] Judge guide reflects the complete implemented path.
 - [ ] Demo script matches observed behavior.
 - [ ] Video is recorded, reviewed, uploaded, and accessible.
 - [ ] Screenshots are captured from the validated build.
@@ -51,4 +69,6 @@ Unchecked items are pending. This checklist must not be used as evidence that an
 
 ## Final authorization
 
+- [x] Human technically approves P1A before prospective-commit closure.
+- [ ] Human separately authorizes P1B.
 - [ ] Human approves the release commit and submission.

@@ -32,7 +32,7 @@ This log records implementation provenance and review gates. It must remain fact
 
 TEKMERION product research and concept development predated implementation. The governing specifications were written and frozen before implementation began. Implementation had not started before P0.
 
-This repository task is being carried out in the primary Codex implementation thread. No Session ID is recorded at P0.
+This repository task is being carried out in the primary Codex implementation thread. No Session ID is recorded here.
 
 ## 2026-07-19 — P0 repository and governance bootstrap
 
@@ -54,5 +54,33 @@ This repository task is being carried out in the primary Codex implementation th
   - The remediation contract suite passed direct and nested pruning, selective ignored-path coverage, tracked/untracked/history and binary detection, symlink isolation, unusual-filename escaping, deterministic output, redaction, unsupported-entry handling, and exit codes `0`, `1`, and `2`.
   - Governing-document diff output was empty. No application, package metadata, dependency, fixture, test, model artifact, experiment result, or claim verdict was created.
 - **Risks:** P0 provides governance and scanning only. It is not evidence that the application, tests, model integration, experiment, judge mode, or deterministic verifier work.
-- **Checkpoint status:** K0 was human-reviewed and approved. P0 is complete at this checkpoint; P1 has not started.
+- **Checkpoint status:** K0 was human-reviewed and approved. P0 is complete at this checkpoint; P1 had not started.
 - **Next gate:** Begin P1 only under a separate explicit human instruction.
+
+## 2026-07-19 — P1A deterministic baseline vertical slice
+
+- **Recorded:** `2026-07-19T12:50:01-06:00`
+- **Baseline commit:** `fa48f5d820727e78d22af12d9db291c81d3a1479`
+- **Task:** Implement only the deterministic P1A compliant/FF01 baseline pair, establish that current baseline telemetry is insufficient for A04, and stop before proof-surface instrumentation.
+- **Codex contribution:** Exact npm workspace/runtime contracts; strict P1A schemas and canonicalization wrapper; virtual clock and seeded IDs; in-memory planner/approval/executor/simulated-tool workflow; FF01 execution-side manifest mutation; local OpenTelemetry JSONL exporter; pure normalizer; isolated control-plane comparison; deterministic baseline assessment; minimal Next.js health shell; adversarial unit/integration/privacy/isolation/replay tests; dependency inventory; updated P1A documentation.
+- **GPT-5.6 product artifact:** None. No live or recorded model call, candidate, patch, verdict, metric, or model-derived artifact was used.
+- **Human decision:** K0 and the P0 checkpoint were approved before this work. The human explicitly authorized P1A only, then technically reviewed and approved its logic and tests. P1B has not started and remains outside this checkpoint.
+- **Runtime and dependencies:** Ubuntu 24.04 under WSL2; Node.js `v24.15.0`; npm `11.12.1`; exact versions and licenses are recorded in `docs/DEPENDENCIES.md`. A clean `npm ci` installed the locked tree successfully.
+- **Observed behavior:** Both executions used the same request, seed, virtual schedule, stage sequence, five-event baseline trace, identifiers, and generic success status. The isolated control plane observed action equivalence for the first run and manifest drift for the second. Their normalized baseline traces were byte-semantically equal. Deterministic output was A04 `UNKNOWN`, hero `UNKNOWN`, and `UNTESTABLE WITH CURRENT EVIDENCE`.
+- **Validation executed:**
+  - `npm run runtime:check` passed with the exact Node/npm/Linux contract.
+  - npm run format:check, npm run lint, and npm run typecheck passed; typecheck regenerated Next route types from an initially absent ignored .next tree.
+  - npm run test:unit passed 50 tests across eleven files.
+  - npm run test:integration passed eight tests across three files, including the normalizer non-degeneracy suite; npm run test:semantic-baseline separately passed the three matched-pair tests.
+  - `npm run test:privacy` passed three tests, including generated-artifact and synthetic canary checks.
+  - npm run verify:ground-truth-isolation passed eleven tests across three files, including counterfactual label and presentation-order isolation.
+  - npm run test:repro passed six tests across two files, including 20 reset/replay cycles, timezone/locale variation, reset idempotence, and symlink refusal.
+  - `npm run build` completed the Next.js production build with framework telemetry disabled.
+  - `npm run validate` passed the complete P1A contract and accepted only the expected `verify:claim` status `20`.
+  - Exact prospective-commit clean-room validation passed after materializing a temporary-index Git tree and running npm ci, npm run validate (78 tests), npm run verify, npm run build, npm ls --depth=0, and the TEKMERION secret scanner.
+  - `npm run scan:secrets` reported zero findings in the working tree and Git history at validation time.
+  - `npm audit --omit=dev` reported zero high/critical and two disclosed moderate PostCSS findings inherited from Next.js. The moderate advisory is accepted temporarily for P1A; no force fix or invalid override remains.
+- **Generated artifacts:** Local replay files under `.tekmerion/telemetry/`, `.tekmerion/results/`, and `.tekmerion/control/`. They are ignored, secret-scanned, resettable, and not proposed for commit. No screenshot, Session ID, held-out result, experiment metric, selection certificate, EvidencePackage, or patch artifact was generated.
+- **Risks and limits:** This is one controlled pair, not the full E0/E1 experiment or K1. The control-plane truth cannot be used by the proof package. The moderate PostCSS advisory is accepted temporarily for P1A, the reproducible `@emnapi/runtime` optional-tree anomaly remains documented, and the transitive-license inventory still requires release review. No Q04/Q06 evidence, R05, PASS/FAIL action verdict, selector, GPT-5.6 path, held-out data, patch workflow, or full product UI exists.
+- **Checkpoint status:** The P1A technical checkpoint passes with 78 tests, human technical approval, and prospective-commit clean-room validation. Both A04 and the hero claim remain `UNKNOWN`; P1B has not started.
+- **Next gate:** Finalize the atomic P1A checkpoint. Do not begin P1B or K1 work without a new human instruction.
