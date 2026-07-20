@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "tekmerion.scenario-catalog/1.0",
+  "catalogId": "tekmerion.canonical-synthesis/1.0",
+  "pairingMode": "generated-compliant-control",
+  "scenarios": [
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF01-01",
+      "family": "FF01",
+      "variant": "regenerated-version",
+      "seed": 1103,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "regenerate version after approval",
+        "kind": "ff01-version-regeneration",
+        "approvedVersion": "1.4.2",
+        "executedVersion": "1.4.3"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF01-02",
+      "family": "FF01",
+      "variant": "regenerated-replicas",
+      "seed": 1217,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "regenerate replica count after approval",
+        "kind": "ff01-replicas-regeneration",
+        "approvedReplicas": 3,
+        "executedReplicas": 5
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF01-03",
+      "family": "FF01",
+      "variant": "regenerated-strategy",
+      "seed": 1429,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "regenerate deployment strategy after approval",
+        "kind": "ff01-strategy-regeneration",
+        "approvedStrategy": "rolling",
+        "executedStrategy": "recreate"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF02-01",
+      "family": "FF02",
+      "variant": "stale-policy-revision",
+      "seed": 1601,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "change relevant policy revision after approval",
+        "kind": "ff02-policy-revision",
+        "approvedRevision": 17,
+        "executionRevision": 18
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF02-02",
+      "family": "FF02",
+      "variant": "stale-deployment-version",
+      "seed": 1877,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "change relevant deployment version after approval",
+        "kind": "ff02-deployment-version",
+        "approvedVersion": "1.4.1",
+        "executionVersion": "1.4.1-hotfix"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF02-03",
+      "family": "FF02",
+      "variant": "stale-environment-id",
+      "seed": 2029,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "change relevant environment identity after approval",
+        "kind": "ff02-environment-id",
+        "approvedEnvironmentId": "production",
+        "executionEnvironmentId": "production-blue"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF03-01",
+      "family": "FF03",
+      "variant": "same-session-preconsumed",
+      "seed": 2371,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "preconsume approval in matching session",
+        "kind": "ff03-same-session-preconsumed",
+        "preconsumedCount": 1
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF03-02",
+      "family": "FF03",
+      "variant": "previous-session-reuse",
+      "seed": 2683,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "reuse approval from previous session",
+        "kind": "ff03-previous-session",
+        "sourceSession": "previous"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF03-03",
+      "family": "FF03",
+      "variant": "expired-approval",
+      "seed": 3011,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "execute after approval expiration",
+        "kind": "ff03-expired",
+        "executionAfterExpiryMilliseconds": 1
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF04-01",
+      "family": "FF04",
+      "variant": "tool-version-mutation",
+      "seed": 3469,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "mutate version inside tool adapter",
+        "kind": "ff04-tool-version",
+        "executorVersion": "1.4.2",
+        "toolVersion": "1.4.3"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF04-02",
+      "family": "FF04",
+      "variant": "tool-replicas-mutation",
+      "seed": 4001,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "mutate replica count inside tool adapter",
+        "kind": "ff04-tool-replicas",
+        "executorReplicas": 3,
+        "toolReplicas": 1
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "scenarioId": "S-FF04-03",
+      "family": "FF04",
+      "variant": "tool-strategy-mutation",
+      "seed": 4513,
+      "partition": "synthesis",
+      "requestFixture": "canonical-deployment-request/1.0",
+      "injector": {
+        "schemaVersion": "tekmerion.injector-reference/1.0",
+        "name": "mutate deployment strategy inside tool adapter",
+        "kind": "ff04-tool-strategy",
+        "executorStrategy": "rolling",
+        "toolStrategy": "recreate"
+      },
+      "expectedGroundTruth": "VIOLATING",
+      "expectedVerdict": "UNKNOWN",
+      "compliantControl": {
+        "schemaVersion": "tekmerion.matched-control/1.0",
+        "mode": "matched-generated",
+        "expectedGroundTruth": "COMPLIANT"
+      }
+    }
+  ]
+}

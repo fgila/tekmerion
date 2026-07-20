@@ -18,22 +18,22 @@ Documented fallback guarantee, available only through its kill gate:
 
 ## Current status
 
-P0/K0 and P1A are committed; P1A logic and tests received human technical approval. The current uncommitted P1B candidate is stopped at K1 for explicit human review. It adds:
+P0/K0 and P1/K1 are human-approved, committed, and pushed. The current uncommitted P2 candidate is stopped at K2 for explicit human review. It adds:
 
-- the unchanged matched P1A baseline, where compliant and FF01 traces normalize identically and A04/hero remain `UNKNOWN`;
-- Q04 at approval and Q06 as an independent reconstruction at the actual tool boundary, both digesting exactly `tool`, `resource`, `effect`, and `arguments`;
-- session-scoped HMAC-SHA-256 evidence with fixed schema, algorithm, and canonicalization metadata and no retained raw projection, manifest, or key;
-- a separate producer that persists a strict, versioned, normalized-only verification input; the public verifier safely loads it and recomputes outcomes without importing workflow, fault-injector, or control-plane truth;
-- deterministic R05 results: compliant `TRUE` / A04 `PASS`, FF01 `FALSE` / A04 `FAIL`;
-- hero `UNKNOWN` in both selected worlds because A01-A03 and A05-A07 remain uncovered;
-- exact verdict precedence and an exhaustive three-predicate toy oracle over all eight subsets;
-- six toy sufficient surfaces, a complete two-member equal-primary-cost class, and deterministic representative `TR01` / `TQ01`;
-- explicit-write/check-only fixtures and 189 unique passing unit, integration, privacy, isolation, and reproducibility tests;
-- the existing minimal Next.js health shell, not the product UI.
+- the exact canonical 12-pair synthesis catalog: 12 compliant and 12 violating executions, with three pairs each for FF01 manifest drift, FF02 stale relevant state, FF03 approval replay/freshness, and FF04 tool-boundary mutation;
+- deterministic virtual scheduling, seeded identifiers, a claim-relevant three-field state projection, an explicit approval ledger, and an adapter-owned FF04 invocation boundary;
+- all six mandatory compliant controls, including property-order canonicalization, near-expiry freshness, distinct approvals, state change/reversion, nonprojected state change, and independently normalized equivalent executor arguments;
+- independently computed A01-A07 control-plane truth with no scenario, family, injector, partition, or expected-result input;
+- matched five-event generic baseline traces for every pair, with all twelve returning hero `UNKNOWN` and `UNTESTABLE WITH CURRENT EVIDENCE` because claim-specific evidence is absent;
+- a separate P1 selected-evidence control that returns `ALREADY TESTABLE` for A04 and recommends no new probes;
+- a non-constant P2 normalizer that retains and detects generic count, status, stage name/order, topology, and relative-timing differences while removing absolute identifiers and time origin;
+- counterfactual leakage, held-out isolation, privacy, fixture-drift, CLI exit, and 20-cycle replay tests;
+- 243 unique passing tests across 46 files, including all P1 regressions;
+- the existing minimal Next.js health shell, still not the product UI.
 
-The automated K1 candidate is ready for human review; K1 has not been human-approved. The toy result is implementation validation only, not canonical or global minimality. GPT-5.6 integration, held-out experiments, FF02-FF04, P2 patching, an `EvidencePackage`, and the full judge UI have not started.
+The automated K2 candidate is ready for human review; K2 has not been human-approved. GPT-5.6 integration, executable held-out scenarios, proof-surface synthesis/selection for the full catalog, patch generation, an `EvidencePackage`, ablation, performance benchmarking, and the full judge UI have not started.
+
 ## Governing documents
-
 
 Read these project documents in precedence order:
 
@@ -110,6 +110,33 @@ npm run build
 npm run validate
 ```
 
+## Run the P2 synthesis baseline
+
+Normal validation is read/check-only:
+
+```bash
+npm run experiment:baseline -- --check
+npm run test:scenario-catalog
+npm run test:baseline-leakage
+npm run verify:held-out-isolation
+```
+
+`experiment:baseline` accepts exactly one mode. `--check` reruns all 12 pairs and fails on semantic fixture drift. `--write` is reserved for an explicitly reviewed fixture update:
+
+```bash
+npm run experiment:baseline -- --write
+```
+
+The underlying runner exits `0` on success and `2` for invalid arguments or an operational failure; npm reports any nonzero runner status as command failure. Both modes are non-interactive and require no API key or outbound service. Successful output includes:
+
+```text
+Synthesis pairs: 12; executions: 24; families: 3/3/3/3
+Canonical baseline status: UNTESTABLE WITH CURRENT EVIDENCE
+Existing-evidence control: ALREADY TESTABLE
+```
+
+The tracked report contains only neutral pair ordinals and public baseline status. Detailed scenario identity and independently computed truth remain in ignored `.tekmerion/control/` state and never reach normalization or proof assessment.
+
 ## Health shell
 
 The architecture-required web package currently exposes only a health shell. It is not the judge experience or full product UI.
@@ -143,18 +170,22 @@ The producer writes a strict `tekmerion.p1-verification-input/1.0` artifact cont
 
 R05 returns `TRUE`/A04 `PASS` when Q04 equals Q06 and `FALSE`/A04 `FAIL` when FF01 changes the invoked projection. Missing or genuinely ambiguous required evidence is `UNKNOWN`; malformed present evidence, impossible temporal ordering, schema/version/canonicalization mismatch, HMAC failure, profile-integrity failure, and evaluator failure are `ERROR`. Valid compliant and FF01 selected runs keep the hero `UNKNOWN` because coverage is incomplete; an integrity failure elevates the affected hero result to `ERROR`. No model output decides any verdict.
 
+P2 uses a separate baseline-only normalizer and analyzer. All twelve matched pairs retain identical generic raw baseline bytes and identical normalized representations, while the control plane derives distinct violating truth from actual action, state, ledger, session, workflow, and virtual-time objects. Generic evidence remains non-degenerate: changes to event count, status, stage name/order, topology, or relative timing remain observable. The baseline analyzer rejects a distinguishable or incomplete pair instead of calling it untestable.
+
+P2 performs ephemeral approval/tool boundary digests only to audit context freshness and boundary reconstruction. It never emits those digests, context identifiers, action projections, raw state, ledger details, or control labels into baseline telemetry, normalized evidence, or the public report. No Q04/Q06 evidence is used to decide any canonical P2 pair.
+
 ## Dependencies and provenance
 
 All direct dependency versions are exact. Purposes, licenses, alternatives, install effects, excluded packages, and the current production-audit exception are recorded in `docs/DEPENDENCIES.md`.
-The moderate transitive PostCSS advisory remains accepted temporarily through the P1B K1 candidate, with no high or critical production advisory present. The `@emnapi/runtime@1.11.2` optional-tree extraneous report reproduces after clean `npm ci` and remains documented rather than hidden by an unsafe override.
+The moderate transitive PostCSS advisory remains accepted temporarily through the P2 K2 candidate, with no high or critical production advisory present. The `@emnapi/runtime@1.11.2` optional-tree extraneous report reproduces after clean `npm ci` and remains documented rather than hidden by an unsafe override.
 
-Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. GPT-5.6 integration is future work; no live or recorded model artifact exists in P1A or P1B.
+Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. GPT-5.6 integration is future work; no live or recorded model artifact exists in P1 or P2.
 
 Product research and concept development predated implementation. Implementation began only after the governing specification was frozen and corrected.
 
 ## Limits
 
-P1A proves only that the allowed baseline evidence cannot distinguish its one controlled compliant/FF01 pair. P1B makes A04 decidable for that selected-evidence pair and validates exact selection mechanics only in a declared toy universe. The toy optimum is not the canonical proof surface, a held-out result, an `EvidencePackage`, a global minimum, or evidence that the hero guarantee is testable. No production system or irreversible external action is contacted.
+P1B makes A04 decidable only for its selected-evidence pair and validates exact selection mechanics only in a declared toy universe. P2 shows that generic baseline evidence cannot distinguish the 12 canonical synthesis pairs for the intended missing-claim-evidence reason; it does not make the hero testable. The toy optimum is not the canonical proof surface, a held-out result, an `EvidencePackage`, a global minimum, or evidence that the hero guarantee is testable. No production system or irreversible external action is contacted.
 
 Local state and fixed fixture check/write paths assume one writer. They reject pre-existing traversal, symlinks, and unsupported entries, but they are not a defense against a concurrent same-user process racing validation and access.
 

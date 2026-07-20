@@ -1,5 +1,9 @@
 export { assessBaselinePair } from "./baseline.ts";
 export {
+  assessAlreadyTestableControl,
+  assessP2BaselinePair,
+} from "./baseline-sufficiency.ts";
+export {
   R05_COVERAGE_ANNOTATION,
   assessSelectedTrace,
   evaluateR05,

@@ -14,7 +14,11 @@ const commands = [
   ["test:integration", 0],
   ["test:privacy", 0],
   ["verify:ground-truth-isolation", 0],
+  ["verify:held-out-isolation", 0],
   ["test:repro", 0],
+  ["test:scenario-catalog", 0],
+  ["test:baseline-leakage", 0],
+  ["experiment:baseline -- --check", 0],
   ["p1:vertical-slice -- --check", 0],
   ["test:verify-claim-contract", 0],
   ["verify", 0],
@@ -41,5 +45,5 @@ for (const [scriptWithArguments, expectedStatus] of commands) {
 }
 
 console.log(
-  "P1/K1 validation complete; hero verify:claim returned expected UNKNOWN (20).",
+  "P2/K2 baseline validation complete; hero verify:claim returned expected UNKNOWN (20).",
 );

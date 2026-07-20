@@ -103,3 +103,27 @@ This repository task is being carried out in the primary Codex implementation th
 - **Risks and limits:** The fixture check/write path assumes no concurrent same-user race. No canonical experiment, held-out data, FF02-FF04, `EvidencePackage`, optimized selector, GPT-5.6 integration, P2 patching, or full product UI is claimed.
 - **Checkpoint status:** Automated K1 conditions pass for the scoped P1B candidate. P1B remains uncommitted and K1 remains awaiting explicit human review.
 - **Next gate:** Stop. Do not begin P1B-later work until the human reviews and decides K1.
+
+## 2026-07-20 — P2 deterministic synthesis baseline catalog — K2 approved
+
+- **Recorded:** `2026-07-20T14:57:37-06:00`
+- **Baseline commit:** `7fad2b81d893dddae168c163295ec6cfa30cf337`
+- **Task:** Implement exactly the 12 canonical synthesis pairs, prove generic baseline blindness across FF01-FF04 for the intended missing-claim-evidence reason, preserve P1, and stop before P3.
+- **Codex contribution:** Strict versioned catalog and rejection rules; virtual scheduling and per-execution identities; explicit relevant-state projection and approval ledger; semantic FF01-FF04 injectors; adapter-owned FF04 invocation; A01-A07 runtime ground truth; all six mandatory compliant controls; P2-only normalization and sufficiency analysis; neutral public report; isolated control record; `ALREADY TESTABLE` route; counterfactual, privacy, held-out-isolation, drift, CLI, and replay tests.
+- **GPT-5.6 product artifact:** None. No live or recorded model call, candidate, verdict, patch, metric, or model-derived artifact was used.
+- **Human decision:** K1 was human-reviewed and approved before P2. K2 was then human-reviewed and approved based on the 12-pair recovery audit and complete K2 validation. The atomic P2 commit is pending in this operation; P3 and GPT-5.6 compiler work have not started.
+- **Observed catalog:** 12 matched pairs / 24 successful executions / three pairs per family. Reference runs are all compliant. Injected failure signatures are FF01 A04 x3, FF02 A05 x3, FF03 A07/A02/A06, and FF04 A04 x3.
+- **Baseline result:** Every pair has the same five generic baseline records, raw bytes, status, topology, relative timing, and deterministic identifier procedure. Every normalized pair is equal and returns hero `UNKNOWN`, `UNTESTABLE WITH CURRENT EVIDENCE`, and `CLAIM_SPECIFIC_EVIDENCE_ABSENT`. Missing obligations are A01-A07; absence of evidence is never `PASS`.
+- **Non-degeneracy and controls:** The normalizer detects generic event count, status, stage name/order, missing/duplicate stages, topology, and relative-timing changes. All six mandatory compliant controls pass without scenario-label branching. The separate P1 selected-evidence fixture returns `ALREADY TESTABLE` for A04 with no probe recommendation.
+- **Isolation:** Scenario ID, family, variant, partition, injector name, expected truth/verdict, catalog order, pair-member order, and file order cannot change normalized evidence or `UNKNOWN`. No executable held-out payload exists or was loaded. Ground truth takes only semantic runtime objects.
+- **Determinism:** Twenty full reset/replay cycles produced one byte-identical semantic summary and 480 unique ephemeral execution contexts. Boundary digests and context IDs remain absent from baseline telemetry, normalized evidence, and public results.
+- **Validation:**
+  - `npm ci` installed 168 locked packages; `package-lock.json` remained byte-unchanged.
+  - Formatting, zero-warning lint, strict typecheck, focused catalog/leakage/held-out suites, explicit fixture check, fixture-drift rejection, direct invalid-CLI exit `2`, P1 replay, production build, secret scan, and `npm run validate` passed under Node.js `24.15.0` / npm `11.12.1`.
+  - The complete non-overlapping Vitest run passed 243 tests across 46 files: 141 unit, 53 integration, 13 privacy, 27 isolation, and nine reproducibility tests.
+  - P1 regressions remain: baseline A04/hero `UNKNOWN`; selected compliant R05/A04 `TRUE`/`PASS`; selected FF01 `FALSE`/`FAIL`; hero `UNKNOWN`; digest-context mismatch `ERROR`; non-empty claims cannot pass an empty/distractor surface; toy oracle deterministic.
+  - `npm audit --omit=dev --audit-level=high` exited zero: zero high/critical production findings and two accepted moderate PostCSS findings. No forced fix or dependency change was used.
+- **Generated artifacts:** The compact tracked baseline report uses neutral pair ordinals. Ignored `.tekmerion/` state contains telemetry, normalized evidence, public results, and a separate sanitized control record. No raw prompt, raw action manifest, raw state object, HMAC key, model artifact, held-out result, screenshot, metric, or Session ID was created.
+- **Risks and limits:** The fixed local fixture paths assume one writer. P2 establishes baseline insufficiency only; it does not select the canonical proof surface, run held-out scenarios, establish hero testability, generate a patch or `EvidencePackage`, call GPT-5.6, benchmark performance, or build the product UI. The moderate PostCSS advisory and documented optional-tree anomaly remain.
+- **Checkpoint status:** Automated K2 conditions pass and human K2 review is complete and approved. The atomic P2 commit is pending in this operation.
+- **Next gate:** Create the exact authorized 38-path P2 checkpoint, fast-forward `main`, and push only `main`. Do not create a tag or begin P3.

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "tekmerion.already-testable-fixture/1.0",
+  "fixtureId": "p1-selected-a04-control",
+  "claimScope": "A04",
+  "telemetryFiles": [
+    "fixtures/p1/selected-compliant.jsonl",
+    "fixtures/p1/selected-ff01.jsonl"
+  ],
+  "expectedStatus": "ALREADY TESTABLE"
+}

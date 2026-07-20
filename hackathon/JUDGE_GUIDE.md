@@ -1,10 +1,10 @@
 # TEKMERION Judge Guide
 
-## P1B K1 candidate status
+## P2 K2 candidate status
 
-P0/K0 and P1A are committed. The current uncommitted P1B candidate preserves the matched insufficient baseline and adds selected Q04/Q06 evidence, deterministic R05 evaluation, verdict semantics, and a bounded exhaustive toy selector.
+P0/K0 and P1/K1 are human-approved, committed, and pushed. The current uncommitted P2 candidate adds the exact 12-pair FF01-FF04 synthesis catalog, independently computed A01-A07 control truth, matched generic baseline evidence, and deterministic baseline-sufficiency analysis while preserving P1.
 
-Automated K1 validation passes, but explicit human K1 review is pending. GPT-5.6, held-out scenarios, FF02-FF04, canonical experiment selection, P2 patching, and the full product UI are absent. The web package remains a health shell only.
+Automated K2 validation passes, but explicit human K2 review is pending. GPT-5.6, executable held-out scenarios, full-catalog proof-surface selection, patch generation, `EvidencePackage`, ablation, performance work, and the full product UI are absent. The web package remains a health shell only.
 
 ## Reference environment
 
@@ -29,7 +29,7 @@ npm ci
 npm run validate
 ```
 
-`npm run validate` is non-interactive. It checks the exact runtime, formatting, lint, strict types, 189 unique unit/integration/privacy/isolation/replay tests, focused formal contracts, fixture drift, public exit codes, the Next.js production build, secret scan, and the expected default hero status. It exits zero only when `npm run verify:claim` returns the required `UNKNOWN` code `20`.
+`npm run validate` is non-interactive. It checks the exact runtime, formatting, lint, strict types, 243 unique unit/integration/privacy/isolation/replay tests, focused P1/P2 contracts, fixture drift, public exit codes, the Next.js production build, secret scan, and the expected default hero status. It exits zero only when `npm run verify:claim` returns the required `UNKNOWN` code `20`.
 
 No OpenAI API key or outbound service is required. Next.js telemetry is disabled.
 
@@ -57,6 +57,32 @@ The baseline executions remain matched and normalize identically. The selected p
 The toy universe has three probes/predicates, eight subsets, six sufficient surfaces, and two equal-primary-cost optima. `TieBreakKey` selects `TR01` / `TQ01`; this is not the canonical or global proof surface.
 
 The default `npm run verify:claim` checks the hero in neutral slot `selected-1` and exits `20` (`UNKNOWN`). The verifier does not receive compliant/FF01 labels. Explicit A04 cases exit `20` for baseline, `0` for `selected-1`, and `10` for `selected-2`. Invalid input is `30`; runtime/integrity error is `40`.
+
+## Replay the P2 synthesis baseline
+
+```bash
+npm run experiment:baseline -- --check
+npm run test:scenario-catalog
+npm run test:baseline-leakage
+npm run verify:held-out-isolation
+```
+
+Verified output includes:
+
+```text
+P2 baseline fixture: verified
+Synthesis pairs: 12; executions: 24; families: 3/3/3/3
+Canonical baseline status: UNTESTABLE WITH CURRENT EVIDENCE
+Existing-evidence control: ALREADY TESTABLE
+```
+
+`experiment:baseline` accepts exactly `--check` or `--write`. Normal validation always uses `--check`; `--write` is only for an explicitly reviewed fixture update. The underlying runner exits `0` on success and `2` for invalid arguments or operational failure.
+
+Each catalog row runs one compliant and one violating member with the same request, seed, virtual schedule, five generic stages, event count, status, topology, timing, and identifier-generation procedure. FF01-FF04 violations are computed from semantic action, state, approval-ledger, identity, and virtual-time objects; scenario labels and expected results are asserted only afterward in the experiment control plane.
+
+Every pair has identical raw generic baseline bytes and identical normalized evidence. All twelve return hero `UNKNOWN` / `UNTESTABLE WITH CURRENT EVIDENCE` because A01-A07 claim-specific evidence is absent. The P2 normalizer remains non-constant and detects real generic count, status, stage name/order, topology, and timing changes.
+
+The tracked report uses neutral pair ordinals only. Detailed sanitized truth is isolated under `.tekmerion/control/`. No held-out payload is present or loaded, and no P2 result uses Q04/Q06 to become decidable.
 
 Generated local artifacts are under:
 
@@ -89,4 +115,4 @@ The secret scanner emits paths, fixed categories, and counts only. The current p
 
 ## Interpretation
 
-P1B makes only A04 decidable for the controlled selected-evidence pair; the hero remains `UNKNOWN`. The two-member optimum is toy-universe validation, not a canonical experiment or global-minimality result, and it does not justify `TESTABLE UNDER STATED ASSUMPTIONS`. Explicit human K1 approval is still required.
+P1B makes only A04 decidable for the controlled selected-evidence pair; the hero remains `UNKNOWN`. P2 establishes generic baseline insufficiency for the 12 synthesis pairs but does not select a proof surface or make the hero testable. The P1 two-member optimum remains toy-universe validation, not canonical/global minimality, and neither result justifies `TESTABLE UNDER STATED ASSUMPTIONS`. Explicit human K2 approval is still required.

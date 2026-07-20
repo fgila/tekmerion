@@ -2,26 +2,27 @@
 
 ## Status
 
-P1B K1 review outline only. No public demo has been recorded. A bounded toy-universe selection result exists; there are no screenshots, model outputs, held-out measurements, canonical/full-experiment selections, patches, or human K1 approval to present.
+P2 K2 review outline only. No public demo has been recorded. P1/K1 is committed and P2 has a deterministic synthesis-baseline result; there are no screenshots, model outputs, executable held-out measurements, full-catalog proof-surface selections, patches, or human K2 approval to present.
 
-## P1B K1 review sequence
+## P2 K2 review sequence
 
-1. **Pinned runtime** - Activate nvm and show Node.js `24.15.0` / npm `11.12.1`.
-2. **Baseline blindness** - Run `npm run reset` and `npm run verify`; show that matched baseline traces remain equal and A04/hero are `UNKNOWN`.
-3. **Independent boundaries** - Explain the exact four-field projection and that Q04 is built at approval while Q06 is independently reconstructed at actual tool invocation.
-4. **Selected compliant** - Show R05 `TRUE` and A04 `PASS`.
-5. **Selected FF01** - Show R05 `FALSE` and A04 `FAIL` after schema-valid invocation drift.
-6. **Hero coverage gap** - Show hero `UNKNOWN` in both and list uncovered A01-A03 and A05-A07.
-7. **Toy exact selection** - Show eight subsets, six sufficient surfaces, two equal-cost optima, and representative `TR01` / `TQ01`; label the result toy-only.
-8. **Validation** - Show that the public verifier consumes only a strict normalized-evidence artifact in neutral slots, then cite the 189 unique tests, privacy/isolation/reproducibility suites, build, audit, scanner, and `npm run validate`.
-9. **Health shell** - If useful, show the localhost-only health page and label it explicitly as not the product UI.
-10. **Stop gate** - State that automated K1 checks pass but human K1 approval is pending; do not begin GPT-5.6, held-out work, FF02-FF04, P2, or the full UI.
+1. **Pinned runtime** — Activate nvm and show Node.js `24.15.0` / npm `11.12.1`.
+2. **P1 regression control** — Run `npm run verify`; show baseline A04/hero `UNKNOWN`, selected compliant A04 `PASS`, selected FF01 A04 `FAIL`, and hero `UNKNOWN`.
+3. **Canonical catalog** — Run `npm run experiment:baseline -- --check`; show 12 pairs, 24 executions, and three pairs per FF01-FF04 family.
+4. **Semantic violations** — Explain FF01 executor drift, FF02 relevant-state mismatch, FF03 ledger/session/freshness failures, and FF04 adapter-owned tool mutation.
+5. **Matched baseline** — Show that each compliant/violating pair has identical five-event generic raw bytes and normalized evidence.
+6. **Epistemic result** — Show all 12 pairs as hero `UNKNOWN` / `UNTESTABLE WITH CURRENT EVIDENCE`, never `PASS` from missing evidence.
+7. **Non-degeneracy and leakage** — Run the catalog/leakage suites; show that real generic differences remain detectable while every control-label/order counterfactual is inert.
+8. **Mandatory controls** — Cite the six compliant controls and the 20-cycle/480-context reproducibility result.
+9. **Already testable route** — Show the isolated P1 A04 fixture returns `ALREADY TESTABLE` with no new probe recommendation.
+10. **Validation** — Cite 243 unique tests, held-out isolation, privacy, build, audit, scanner, and `npm run validate`.
+11. **Stop gate** — State that automated K2 checks pass but human K2 approval is pending; do not begin P3, GPT-5.6, executable held-out work, patch generation, or the full UI.
 
-## Future narrative — not yet implemented
+## Future end-to-end narrative — later stages not yet implemented
 
 1. **Bounded claim** — Introduce the approval-bound execution hero guarantee and its stated assumptions.
-2. **Controlled worlds** — Extend to the specified matched fault-family catalogs without leaking ground truth into verifier evidence.
-3. **Evidence gap** — Preserve the validated P1A current-evidence insufficiency diagnosis.
+2. **Controlled worlds** — Use the validated synthesis catalog without leaking control truth into verifier evidence.
+3. **Evidence gap** — Preserve the validated P2 current-evidence insufficiency diagnosis.
 4. **Semantic compilation** — Show a clearly labeled live or recorded GPT-5.6 artifact proposing schema-valid claim/evidence candidates.
 5. **Reviewed materialization** — Show the structured PatchSpec, Codex-created diff, and human review gate.
 6. **Canonical deterministic selection** - Show the complete lowest-`PrimaryCost` class from the later canonical experiment, then the deterministic `TieBreakKey` representative.
@@ -39,4 +40,4 @@ P1B K1 review outline only. No public demo has been recorded. A bounded toy-univ
 
 ## Prohibited presentation
 
-Do not imply universal proof, human-intent verification, authorization legitimacy, tamper-proof evidence, guaranteed privacy, arbitrary-repository support, human K1 approval, hero testability, or functionality that has not been implemented and human-reviewed. Never present the toy optimum as canonical or global.
+Do not imply universal proof, human-intent verification, authorization legitimacy, tamper-proof evidence, guaranteed privacy, arbitrary-repository support, human K2 approval, hero testability, or functionality that has not been implemented and human-reviewed. Never present the toy optimum as canonical or global.

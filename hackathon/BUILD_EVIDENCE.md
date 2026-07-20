@@ -2,18 +2,18 @@
 
 ## Status
 
-P0/K0 and P1A are committed; P1A logic and tests received human technical approval. The current uncommitted P1B candidate passes its automated K1 checks and is stopped for explicit human review. Baseline A04/hero remain `UNKNOWN`; selected compliant is R05 `TRUE` / A04 `PASS`, selected FF01 is R05 `FALSE` / A04 `FAIL`, and the hero remains `UNKNOWN` in both. No human K1 approval, canonical experiment, GPT-5.6 integration, held-out result, P2 patch, or complete judge UI is claimed.
+P0/K0 and P1/K1 are human-approved, committed, and pushed. P2/K2 is human-reviewed and approved, and its atomic commit is pending in this operation. Its 12 canonical synthesis pairs produce matched generic baseline evidence and hero `UNKNOWN` / `UNTESTABLE WITH CURRENT EVIDENCE`; the separate P1 A04 control remains `ALREADY TESTABLE`. No executable held-out result, GPT-5.6 integration, full-catalog proof-surface selection, patch generation, `EvidencePackage`, or complete judge UI is claimed.
 
 ## Responsibility boundaries
 
 | Contributor or subsystem | Responsibility | Current evidence |
 |---|---|---|
-| Human | Product identity, hero/fallback guarantees, normative hierarchy, formal semantics, acceptance gates, dependency exceptions, and approval decisions. | Frozen specification tags; approved P0/K0 and P1A technical checkpoint; explicitly authorized P1B; K1 decision pending. |
-| Codex | Materialize requested repository changes, add deterministic/adversarial validation, and report results without self-approval. | Committed P1A plus the current uncommitted P1B implementation, fixtures, tests, and closeout evidence. |
-| GPT-5.6 | Future schema-validated claim and semantic evidence candidates, with live or recorded provenance. | None. P1A and P1B make no model call and contain no recorded model artifact. |
-| Deterministic runtime | Run the bounded workflow, emit/normalize allowlisted telemetry, evaluate predicates, select the bounded surface, and preserve isolation. | Matched baseline blindness; selected R05 outcomes; total verdict semantics; exact toy predicate-subset oracle. |
+| Human | Product identity, hero/fallback guarantees, normative hierarchy, formal semantics, acceptance gates, dependency exceptions, and approval decisions. | Frozen specification tags; approved P0/K0, P1/K1, and P2/K2; atomic P2 commit pending. |
+| Codex | Materialize requested repository changes, add deterministic/adversarial validation, and report results without self-approval. | Committed P1 plus the current uncommitted P2 catalog/runtime/analyzer/tests and closeout evidence. |
+| GPT-5.6 | Future schema-validated claim and semantic evidence candidates, with live or recorded provenance. | None. P1 and P2 make no model call and contain no recorded model artifact. |
+| Deterministic runtime | Run the bounded workflow, emit/normalize allowlisted telemetry, evaluate predicates, select bounded surfaces, and preserve isolation. | P1 selected R05/toy-oracle behavior plus P2 four-family control truth and generic baseline blindness. |
 
-No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not approve its own changes. P1A received human technical approval; the P1B result is deterministic and awaits the human K1 decision.
+No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not approve its own changes. K2 was human-reviewed and approved; the atomic P2 commit is pending in this operation.
 
 ## Human decisions evidenced
 
@@ -26,6 +26,7 @@ No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not
 - Complete P0/K0 before implementation.
 - Implement P1A baseline only, then stop before Q04/Q06 proof-surface instrumentation for explicit human review.
 - Implement P1B only through the deterministic Q04/Q06/R05 and bounded toy-oracle slice, then stop at K1 for explicit human review.
+- After human K1 approval and the atomic P1 commit, implement only the deterministic 12-pair synthesis baseline catalog and stop at K2 before P3.
 
 ## Specification and checkpoint provenance
 
@@ -34,7 +35,8 @@ No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not
 | Original specification commit/tag | `50370ff9999d0243a2453bc77ccd1456fdb7251b` / `spec-v1.1` | Frozen original pre-implementation specification. |
 | Runtime commit | `1a924f545be32985b469c232bfedb01a48af31b9` | Node.js reference-runtime pin. |
 | Corrected specification commit/tag | `ce7cfcebf548510cfde9193ea41cb95e886fa08b` / `spec-v1.1.1` | Human-approved hierarchy/action-projection correction. |
-| P1B baseline | `116aa306eafd90eda1493e7b4c624962796b24d3` | Committed P1A checkpoint and starting point for the current uncommitted P1B candidate. |
+| P1B baseline | `116aa306eafd90eda1493e7b4c624962796b24d3` | Committed P1A checkpoint and starting point for the subsequently committed P1B work. |
+| K1 checkpoint / P2 baseline | `7fad2b81d893dddae168c163295ec6cfa30cf337` | Human-approved, committed, and pushed P1/K1 checkpoint; starting point for the uncommitted P2 candidate. |
 
 Product research and concept development predated implementation. No Session ID is recorded in this evidence file.
 
@@ -91,7 +93,7 @@ This P1A evidence is baseline-insufficiency evidence only; it is not a selected 
 - `npm run scan:secrets`: zero working-tree/history findings at validation time; output remained redacted.
 - `npm audit --omit=dev`: zero high/critical and two moderate PostCSS findings inherited from Next.js. The moderate advisory is accepted temporarily for P1A; no forced breaking fix or invalid override was used.
 
-## P1B K1-candidate evidence
+## P1B K1-candidate evidence — historical closure
 
 - `npm ci` installed 168 locked packages under Node.js `24.15.0` / npm `11.12.1`; `package-lock.json` remains byte-unchanged.
 - `npm run format:check`, `npm run lint -- --max-warnings=0`, and `npm run typecheck` passed.
@@ -100,10 +102,29 @@ This P1A evidence is baseline-insufficiency evidence only; it is not a selected 
 - `npm run test:verdict-semantics`, `test:selector:oracle`, `test:equal-cost-class`, and `test:coverage-annotations` passed their focused contracts.
 - `npm run p1:vertical-slice -- --check` verified the prospective P1B fixture files without rewriting them: baseline A04 `UNKNOWN`; selected compliant `TRUE`/`PASS`; selected FF01 `FALSE`/`FAIL`; hero `UNKNOWN`/`UNKNOWN`; eight toy subsets and two equal-cost optima.
 - The exact toy oracle found six sufficient subsets and selected representative `TR01` / `TQ01` only after preserving the two-member optimal class.
-- `npm run test:verify-claim-contract` passed 22 tests: neutral `selected-1` A04 is `0`, neutral `selected-2` A04 is `10`, default hero and baseline A04 are `20`, invalid input is `30`, and runtime/integrity errors are `40`. The suite also covers strict field/profile rejection, real allowlisted-field canaries, the default persisted loader, missing files, duplicate JSON keys, invalid UTF-8, symlinks, producer failure, and redaction.
+- `npm run test:verify-claim-contract` passed 23 tests: neutral `selected-1` A04 is `0`, neutral `selected-2` A04 is `10`, default hero and baseline A04 are `20`, invalid input is `30`, and runtime/integrity errors are `40`. The suite also covers strict field/profile rejection, real allowlisted-field canaries, the default persisted loader, missing files, duplicate JSON keys, invalid UTF-8, symlinks, producer failure, and redaction.
 - `npm run verify`, `npm run build`, `npm run scan:secrets`, and `npm run validate` passed. The scanner reported zero findings.
 - `npm audit --omit=dev --audit-level=high` exited zero with no high/critical production finding and two accepted moderate PostCSS findings. The clean install reproduced the documented `@emnapi/runtime@1.11.2` optional-tree extraneous anomaly.
 - Focused formal and security re-reviews found no remaining blocker after evaluator-failure containment, malformed-present and impossible-order `ERROR` precedence, schema-invalid mutation blocking, claim-level integrity `ERROR`, matched selected identifiers, normalized-only verifier input, static verifier isolation, complete precedence powerset, and block-before-emission privacy remediations.
+
+K1 was subsequently human-approved and committed at `7fad2b81d893dddae168c163295ec6cfa30cf337`.
+
+## P2 K2-approved evidence
+
+- The strict versioned synthesis catalog contains exactly 12 deterministic rows, exact required seeds/mutations, and three pairs per FF01-FF04 family. It produces 12 compliant and 12 violating executions.
+- Every reference run is semantically `COMPLIANT`. Injected failures are FF01 A04 x3, FF02 A05 x3, FF03 A07/A02/A06, and FF04 A04 x3; these results derive from action projections, independently read state projections, approval-ledger transitions, session/workflow identity, and virtual time before expected labels are asserted.
+- FF01 mutates executor-visible planning state. FF04 mutates an independently cloned invocation inside the simulated deploy adapter after executor validation and immediately before the local side effect. Their action-chain signatures remain distinct.
+- Every matched pair emits the same five generic baseline records, raw baseline bytes, status, topology, relative timing, and deterministic identifier procedure. All 12 normalized pairs are equal and return hero `UNKNOWN` / `UNTESTABLE WITH CURRENT EVIDENCE` with reason `CLAIM_SPECIFIC_EVIDENCE_ABSENT` and A01-A07 missing.
+- All six mandatory compliant controls execute without scenario-ID/family/label branching: benign nonprojected state change, property-order digest invariance, one-tick-inside freshness, distinct valid approvals, relevant-state change/reversion, and independently normalized equivalent executor arguments.
+- The P2 normalizer is non-constant and detects event count, generic status, stage name/order, missing/duplicate stage, topology, and relative-timing changes. A distinguishable or incomplete pair is rejected rather than classified as untestable.
+- Independent counterfactuals cover scenario ID, family, variant, partition, injector name, expected truth, expected verdict, catalog order, pair-member presentation order, and file order. None can alter normalized evidence or `UNKNOWN`.
+- The separate P1 selected-evidence fixture returns `ALREADY TESTABLE` for A04 with PASS/FAIL observations and an empty recommendation list.
+- No executable held-out mutation body or directory exists. Static dependency guards and the focused held-out-isolation suite pass; no held-out validation or selection was run.
+- Twenty complete reset/replay cycles produced one byte-identical semantic summary while exercising 480 unique ephemeral execution contexts. Context identifiers, digests, raw action/state objects, ledger details, and control labels are absent from telemetry, normalized evidence, and public results.
+- The complete non-overlapping Vitest run passed 243 tests across 46 files: 141 unit, 53 integration, 13 privacy, 27 isolation, and nine reproducibility tests. All P1 baseline, selected R05, verdict, digest-context, empty-surface, and toy-oracle regressions remain green.
+- `npm ci`, lockfile-diff, formatting, lint, strict typecheck, focused P2 commands, fixture check/drift rejection, direct CLI exit `2`, P1 replay, build, production audit, and the complete validation pipeline pass under Node.js `24.15.0` / npm `11.12.1`.
+- No dependency, lockfile, governing specification, held-out payload, model integration, patching path, or UI feature was added. The moderate PostCSS advisory remains temporarily accepted; high/critical production findings remain zero.
+- This evidence is human-reviewed and K2-approved. The atomic P2 commit is pending in this operation; held-out scenarios were neither implemented nor inspected, and P3 has not started.
 
 ## Privacy and isolation evidence
 
@@ -115,9 +136,11 @@ This P1A evidence is baseline-insufficiency evidence only; it is not a selected 
 - The fixed fixture check/write path assumes no concurrent same-user race; this is a documented non-blocking K1 limitation.
 - Counterfactual labels, fault-family names, expected results, and presentation order cannot change normalized evidence or deterministic verdicts.
 - `packages/telemetry`, `packages/proof`, and the public verifier scripts do not import workflow control-plane truth, OpenAI, held-out data, or injector implementation.
+- P2 baseline evidence adds no Q04/Q06 or other claim-specific field. Its approval/tool digests are ephemeral boundary audits only and never enter baseline normalization or assessment.
+- P2 detailed truth is isolated in ignored `.tekmerion/control/`; the tracked report uses neutral pair ordinals and contains no scenario, family, injector, partition, expected-result, action, state, ledger, digest, context, or key material.
 
 ## Missing evidence and next gate
 
-A toy-universe selection certificate exists only as implementation-validation evidence. No canonical/full-experiment selection certificate, held-out result, `EvidencePackage`, model artifact, PatchSpec, screenshot, video, performance metric, or Session ID exists. FF02-FF04, GPT-5.6, P2 patching, and the full UI remain unimplemented.
+A toy-universe selection certificate exists only as P1 implementation-validation evidence. No full-catalog proof-surface selection certificate, executable held-out result, `EvidencePackage`, model artifact, PatchSpec, screenshot, video, performance metric, or Session ID exists. GPT-5.6, P3, patch generation, ablation, performance work, and the full UI remain unimplemented.
 
-The automated K1 candidate passes, but human K1 approval is pending. Stop without staging or committing and do not begin later work.
+The automated K2 candidate passes and human K2 approval is complete. Create only the exact authorized atomic P2 checkpoint, then stop without beginning P3.
