@@ -81,7 +81,7 @@ describe("P1A normalizer non-degeneracy", () => {
       normalizedDifference(differentTemporalOrder).issues.map(
         (issue) => issue.code,
       ),
-    ).toContain("TOPOLOGY_INVALID");
+    ).toContain("ORDERING_INVALID");
 
     const missingStage = completeTelemetryFixture().filter(
       (event) => event.stage !== "approval",

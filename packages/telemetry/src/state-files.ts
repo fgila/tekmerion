@@ -12,6 +12,8 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
+import { assertNoDuplicateJsonKeys } from "./json-ingest.ts";
+
 function isMissingPathError(error: unknown): boolean {
   return (
     error instanceof Error &&
@@ -141,5 +143,28 @@ export function readProjectStateBytes(
     return readFileSync(descriptor);
   } finally {
     closeSync(descriptor);
+  }
+}
+
+export function readProjectStateJson(
+  workspaceRoot: string,
+  relativePath: string,
+): unknown {
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(
+      readProjectStateBytes(workspaceRoot, relativePath),
+    );
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("PROJECT_STATE_")) {
+      throw error;
+    }
+    throw new Error("PROJECT_STATE_JSON_INVALID", { cause: error });
+  }
+  assertNoDuplicateJsonKeys(text);
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error("PROJECT_STATE_JSON_INVALID");
   }
 }

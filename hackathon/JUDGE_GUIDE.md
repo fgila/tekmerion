@@ -1,10 +1,10 @@
 # TEKMERION Judge Guide
 
-## P1A status
+## P1B K1 candidate status
 
-P0 is committed and K0 was human-approved. The current uncommitted P1A candidate implements only the deterministic baseline slice: one compliant run, one matched FF01 manifest-drift run, local baseline telemetry, normalization, and the expected insufficient-evidence result.
+P0/K0 and P1A are committed. The current uncommitted P1B candidate preserves the matched insufficient baseline and adds selected Q04/Q06 evidence, deterministic R05 evaluation, verdict semantics, and a bounded exhaustive toy selector.
 
-This is not K1 or the final judge experience. Q04/Q06 proof-surface evidence, R05, GPT-5.6, held-out scenarios, selection, patching, and the full product UI are absent. The web package is a health shell only.
+Automated K1 validation passes, but explicit human K1 review is pending. GPT-5.6, held-out scenarios, FF02-FF04, canonical experiment selection, P2 patching, and the full product UI are absent. The web package remains a health shell only.
 
 ## Reference environment
 
@@ -29,35 +29,34 @@ npm ci
 npm run validate
 ```
 
-`npm run validate` is non-interactive. It checks the exact runtime, formatting, lint, strict types, unit/integration/privacy/isolation/replay suites, the Next.js production build, secret scan, and the expected claim status. It exits zero only when `npm run verify:claim` internally returns the required P1A `UNKNOWN` code `20`.
+`npm run validate` is non-interactive. It checks the exact runtime, formatting, lint, strict types, 189 unique unit/integration/privacy/isolation/replay tests, focused formal contracts, fixture drift, public exit codes, the Next.js production build, secret scan, and the expected default hero status. It exits zero only when `npm run verify:claim` returns the required `UNKNOWN` code `20`.
 
 No OpenAI API key or outbound service is required. Next.js telemetry is disabled.
 
-## Replay the baseline pair
+## Replay the P1 vertical slice
 
 ```bash
 npm run reset
+npm run p1:vertical-slice -- --check
 npm run verify
 ```
 
-Expected output:
+Verified output:
 
 ```text
-P1A baseline pair reproduced.
-A04: UNKNOWN
-Hero: UNKNOWN
-UNTESTABLE WITH CURRENT EVIDENCE
+P1 fixtures: verified
+Baseline A04: UNKNOWN
+Selected compliant R05/A04: TRUE/PASS
+Selected FF01 R05/A04: FALSE/FAIL
+Hero compliant/FF01: UNKNOWN/UNKNOWN
+Toy oracle: 8 subsets, 2 equal-cost optima.
 ```
 
-The two executions are matched in request, seed, virtual schedule, stages, generic success status, event count, and baseline telemetry. The isolated control plane observes that FF01 changed the effective version after approval. That control-plane result is not available to the proof package.
+The baseline executions remain matched and normalize identically. The selected profile adds Q04 at approval and independently reconstructed Q06 at the actual tool boundary. A separate producer writes a strict versioned artifact containing only neutral normalized-trace tuples; the public verifier safely loads it and independently recomputes R05 and claim outcomes without workflow, fault-family, scenario, or control-plane access.
 
-To inspect the public claim exit contract directly:
+The toy universe has three probes/predicates, eight subsets, six sufficient surfaces, and two equal-primary-cost optima. `TieBreakKey` selects `TR01` / `TQ01`; this is not the canonical or global proof surface.
 
-```bash
-npm run verify:claim
-```
-
-The expected exit is `20` (`UNKNOWN`). Treating that status as zero, `PASS`, or `FAIL` would be incorrect.
+The default `npm run verify:claim` checks the hero in neutral slot `selected-1` and exits `20` (`UNKNOWN`). The verifier does not receive compliant/FF01 labels. Explicit A04 cases exit `20` for baseline, `0` for `selected-1`, and `10` for `selected-2`. Invalid input is `30`; runtime/integrity error is `40`.
 
 Generated local artifacts are under:
 
@@ -67,7 +66,7 @@ Generated local artifacts are under:
 .tekmerion/control/
 ```
 
-Telemetry/results contain no raw action manifest, prompt, secret, scenario label, ground truth, Q04 digest, or Q06 digest. `.tekmerion/control/` is a separate experiment-control record and is never read by telemetry normalization or proof assessment.
+Baseline telemetry/results contain no Q04/Q06 values. Beyond baseline generic telemetry, the selected profile adds only boundary-specific HMAC digests and exact version metadata as claim-specific action evidence. Telemetry, normalized traces, the strict verification input, and proof artifacts retain no raw projections, action manifests, prompts, session keys, secrets, scenario labels, or ground truth. `.tekmerion/control/` remains separate and is never read by normalization, proof assessment, or the public verifier.
 
 ## Health shell
 
@@ -77,7 +76,7 @@ npm run judge
 
 The command performs a production build first, then binds only to 127.0.0.1:3000. Open `http://127.0.0.1:3000/` or request `http://127.0.0.1:3000/api/health`. Stop it with Ctrl+C.
 
-The page intentionally reports only P1A health. It must not be presented as the product UI or a completed judge demo.
+The page intentionally reports health only. It must not be presented as the product UI or a completed judge demo.
 
 ## Security and dependency checks
 
@@ -90,4 +89,4 @@ The secret scanner emits paths, fixed categories, and counts only. The current p
 
 ## Interpretation
 
-P1A demonstrates only that the current baseline evidence is insufficient for A04 on this controlled pair. It does not make the hero guarantee testable and does not justify `TESTABLE UNDER STATED ASSUMPTIONS`. Human review is required before any P1B work begins.
+P1B makes only A04 decidable for the controlled selected-evidence pair; the hero remains `UNKNOWN`. The two-member optimum is toy-universe validation, not a canonical experiment or global-minimality result, and it does not justify `TESTABLE UNDER STATED ASSUMPTIONS`. Explicit human K1 approval is still required.

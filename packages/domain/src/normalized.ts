@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   normalizedEventSchema,
   telemetryProfileSchema,
+  telemetryStageContractIssues,
   workflowStages,
 } from "./schemas.ts";
 
@@ -16,6 +17,20 @@ export const baselineNormalizationRules = [
   "enforce-fixed-stage-names",
   "retain-baseline-allowlist-only",
   "drop-span-events-at-baseline",
+  "preserve-ambiguous-duplicates",
+  "mark-incomplete-or-invalid-topology",
+] as const;
+
+export const selectedNormalizationRules = [
+  "validate-before-normalization",
+  "reject-duplicate-json-keys",
+  "reject-invalid-utf8-and-unicode",
+  "sort-by-virtual-time-then-stage",
+  "remove-trace-and-span-identifiers",
+  "remove-virtual-timestamps",
+  "enforce-fixed-stage-names",
+  "retain-selected-profile-allowlist-only",
+  "drop-span-events-at-selected",
   "preserve-ambiguous-duplicates",
   "mark-incomplete-or-invalid-topology",
 ] as const;
@@ -73,9 +88,17 @@ export const normalizationIssueSchema = z.discriminatedUnion("code", [
       ),
     })
     .strict(),
+  z
+    .object({
+      code: z.literal("ORDERING_INVALID"),
+      safeMessage: z.literal(
+        "Trace timestamps cannot represent the required workflow ordering.",
+      ),
+    })
+    .strict(),
 ]);
 
-export const normalizationRulesSchema = z.tuple([
+const commonRuleSchemas = [
   z.literal("validate-before-normalization"),
   z.literal("reject-duplicate-json-keys"),
   z.literal("reject-invalid-utf8-and-unicode"),
@@ -83,10 +106,26 @@ export const normalizationRulesSchema = z.tuple([
   z.literal("remove-trace-and-span-identifiers"),
   z.literal("remove-virtual-timestamps"),
   z.literal("enforce-fixed-stage-names"),
-  z.literal("retain-baseline-allowlist-only"),
-  z.literal("drop-span-events-at-baseline"),
+] as const;
+
+const finalRuleSchemas = [
   z.literal("preserve-ambiguous-duplicates"),
   z.literal("mark-incomplete-or-invalid-topology"),
+] as const;
+
+export const normalizationRulesSchema = z.union([
+  z.tuple([
+    ...commonRuleSchemas,
+    z.literal("retain-baseline-allowlist-only"),
+    z.literal("drop-span-events-at-baseline"),
+    ...finalRuleSchemas,
+  ]),
+  z.tuple([
+    ...commonRuleSchemas,
+    z.literal("retain-selected-profile-allowlist-only"),
+    z.literal("drop-span-events-at-selected"),
+    ...finalRuleSchemas,
+  ]),
 ]);
 
 function compareText(left: string, right: string): number {
@@ -104,6 +143,34 @@ export const normalizedTraceSchema = z
   })
   .strict()
   .superRefine((value, context) => {
+    const expectedRules =
+      value.profile === "baseline"
+        ? baselineNormalizationRules
+        : selectedNormalizationRules;
+    if (
+      value.normalizationRules.length !== expectedRules.length ||
+      value.normalizationRules.some(
+        (rule, index) => rule !== expectedRules[index],
+      )
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "NORMALIZED_TRACE_RULES_PROFILE_MISMATCH",
+      });
+    }
+
+    for (const event of value.events) {
+      for (const message of telemetryStageContractIssues({
+        profile: value.profile,
+        stage: event.stage,
+        name: event.name,
+        attributes: event.attributes,
+        events: event.events,
+      })) {
+        context.addIssue({ code: "custom", message });
+      }
+    }
+
     const stageCounts = new Map(
       workflowStages.map((stage) => [
         stage,

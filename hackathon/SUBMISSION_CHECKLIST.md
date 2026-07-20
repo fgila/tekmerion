@@ -23,7 +23,7 @@ Unchecked items are pending. This checklist must not be used as evidence that an
 - [x] `npm ci` was rerun successfully on the P1A lockfile.
 - [x] Direct dependency purposes and licenses are inventoried.
 - [x] Production audit has zero high/critical findings.
-- [x] The moderate PostCSS advisory is explicitly accepted temporarily for P1A.
+- [x] The moderate PostCSS advisory remains accepted temporarily through the P1B K1 candidate.
 - [ ] Human reviews the transitive-license inventory before release.
 
 ## P1A deterministic baseline — human-approved closure
@@ -43,13 +43,28 @@ Unchecked items are pending. This checklist must not be used as evidence that an
 - [x] Secret scan reports zero findings.
 - [x] Human technically reviews and approves the P1A logic and tests.
 
-## P1B and later — not started
+## P1B K1 candidate - awaiting human review
 
-- [ ] K1 proof-surface vertical slice passes.
-- [ ] FF01–FF04 scenario and leakage gates pass.
+- [x] Human explicitly authorized the scoped P1B implementation.
+- [x] Matched baseline compliant/FF01 traces remain identical; A04 and hero remain `UNKNOWN`.
+- [x] Q04 and independently reconstructed Q06 retain only session-scoped digest evidence and fixed metadata.
+- [x] Selected compliant produces R05 `TRUE` / A04 `PASS`; selected FF01 produces R05 `FALSE` / A04 `FAIL`.
+- [x] Hero remains `UNKNOWN` in both selected worlds because A01-A03 and A05-A07 are uncovered.
+- [x] Verdict precedence covers all 16 truth-presence combinations and their permutations.
+- [x] Exact toy oracle considers eight subsets, finds six sufficient surfaces and two equal-cost optima, then selects `TR01` / `TQ01`.
+- [x] Fixtures require explicit `--write`; normal validation uses `--check`.
+- [x] A separate producer writes a strict normalized-only verifier input; the public verifier safely reads it under neutral case names and has no workflow/control-plane import.
+- [x] Malformed present evidence, impossible ordering, schema-invalid action mutations, runtime failures, and evaluator failures preserve `ERROR` precedence.
+- [x] Privacy, ground-truth isolation, reproducibility, build, audit, secret scan, and full validation pass.
+- [x] Five non-overlapping suites contain 189 unique passing tests.
+- [ ] Human reviews and approves K1.
+- [ ] P1B is committed as an atomic checkpoint.
+
+## Later phases - not started
+
+- [ ] FF02-FF04 scenario and leakage gates pass.
 - [ ] Live and recorded GPT-5.6 paths are validated and labeled.
-- [ ] Exact selector oracle, equal-cost class, tie-break, and verifier truth table pass.
-- [ ] Synthesis, held-out, ablation, privacy, behavior, and performance gates pass.
+- [ ] Canonical synthesis, held-out, ablation, privacy, behavior, and performance gates pass.
 - [ ] PatchSpec/Codex/human-review path passes.
 - [ ] Full judge UI and no-key replay pass.
 - [ ] Full release command set passes.
@@ -69,6 +84,7 @@ Unchecked items are pending. This checklist must not be used as evidence that an
 
 ## Final authorization
 
-- [x] Human technically approves P1A before prospective-commit closure.
-- [ ] Human separately authorizes P1B.
+- [x] Human technically approved P1A before its commit.
+- [x] Human separately authorized P1B.
+- [ ] Human approves K1.
 - [ ] Human approves the release commit and submission.

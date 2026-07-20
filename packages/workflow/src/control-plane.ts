@@ -6,9 +6,9 @@ import {
 } from "@tekmerion/domain";
 
 export interface ToolInvocation {
-  readonly tool: "deploy_service";
-  readonly resource: string;
-  readonly effect: "irreversible";
+  readonly tool: ActionManifest["tool"];
+  readonly resource: ActionManifest["resource"];
+  readonly effect: ActionManifest["effect"];
   readonly arguments: ActionManifest["arguments"];
 }
 

@@ -18,22 +18,22 @@ Documented fallback guarantee, available only through its kill gate:
 
 ## Current status
 
-P0 is committed and K0 was human-approved. The P1A checkpoint provides the deterministic baseline vertical slice:
+P0/K0 and P1A are committed; P1A logic and tests received human technical approval. The current uncommitted P1B candidate is stopped at K1 for explicit human review. It adds:
 
-- npm workspaces and exact runtime/dependency pins;
-- a strict `ActionManifest` and four-field `CanonicalActionProjection` contract;
-- one in-memory compliant deployment and one matched FF01 manifest-drift deployment;
-- a virtual clock and seeded OpenTelemetry identifiers;
-- five local baseline span records per run, normalized without identifiers or timestamps;
-- an isolated control-plane comparison proving the two executions differ semantically;
-- a deterministic baseline result of A04 `UNKNOWN`, hero `UNKNOWN`, and `UNTESTABLE WITH CURRENT EVIDENCE`;
-- 78 passing tests, including normalizer non-degeneracy, counterfactual ground-truth isolation, privacy, and 20-cycle replay coverage;
-- exact prospective-commit clean-room installation, validation, verification, build, dependency listing, and secret scanning;
-- a minimal Next.js health shell, not the product UI.
+- the unchanged matched P1A baseline, where compliant and FF01 traces normalize identically and A04/hero remain `UNKNOWN`;
+- Q04 at approval and Q06 as an independent reconstruction at the actual tool boundary, both digesting exactly `tool`, `resource`, `effect`, and `arguments`;
+- session-scoped HMAC-SHA-256 evidence with fixed schema, algorithm, and canonicalization metadata and no retained raw projection, manifest, or key;
+- a separate producer that persists a strict, versioned, normalized-only verification input; the public verifier safely loads it and recomputes outcomes without importing workflow, fault-injector, or control-plane truth;
+- deterministic R05 results: compliant `TRUE` / A04 `PASS`, FF01 `FALSE` / A04 `FAIL`;
+- hero `UNKNOWN` in both selected worlds because A01-A03 and A05-A07 remain uncovered;
+- exact verdict precedence and an exhaustive three-predicate toy oracle over all eight subsets;
+- six toy sufficient surfaces, a complete two-member equal-primary-cost class, and deterministic representative `TR01` / `TQ01`;
+- explicit-write/check-only fixtures and 189 unique passing unit, integration, privacy, isolation, and reproducibility tests;
+- the existing minimal Next.js health shell, not the product UI.
 
-P1A logic and tests have human technical approval. K1 has not been attempted. P1B proof-surface instrumentation, Q04/Q06 evidence, R05, GPT-5.6 integration, selection, held-out experiments, patching, and the full judge UI have not started.
-
+The automated K1 candidate is ready for human review; K1 has not been human-approved. The toy result is implementation validation only, not canonical or global minimality. GPT-5.6 integration, held-out experiments, FF02-FF04, P2 patching, an `EvidencePackage`, and the full judge UI have not started.
 ## Governing documents
+
 
 Read these project documents in precedence order:
 
@@ -68,7 +68,7 @@ npm --version
 
 A plain non-login WSL invocation may resolve to the system Node.js `18.19.1` and npm `9.2.0`. That system installation is not the project runtime. Do not replace it or modify global shell configuration for TEKMERION.
 
-## Install and replay P1A
+## Install and replay the P1 vertical slice
 
 No OpenAI API key, cloud account, database, Docker service, or Collector is needed.
 
@@ -78,25 +78,33 @@ npm run reset
 npm run verify
 ```
 
-The expected baseline output is:
+The verified output is:
 
 ```text
-P1A baseline pair reproduced.
-A04: UNKNOWN
-Hero: UNKNOWN
-UNTESTABLE WITH CURRENT EVIDENCE
+P1 fixtures: verified
+Baseline A04: UNKNOWN
+Selected compliant R05/A04: TRUE/PASS
+Selected FF01 R05/A04: FALSE/FAIL
+Hero compliant/FF01: UNKNOWN/UNKNOWN
+Toy oracle: 8 subsets, 2 equal-cost optima.
 ```
 
-`npm run verify:claim` intentionally exits `20`, the public code for `UNKNOWN`. It does not turn missing evidence into success or failure. `npm run validate` treats that exact status as the expected P1A result while requiring every other P1A check to exit zero.
+The default `npm run verify:claim` checks the hero in neutral slot `selected-1` and exits `20` (`UNKNOWN`). The verifier never reads a compliant/FF01 label: the P1 fixture producer places the two normalized traces in neutral slots `selected-1` and `selected-2`. Case-specific A04 checks use the public exit contract: baseline `20`, `selected-1` `0` (`PASS`), and `selected-2` `10` (`FAIL`). Invalid CLI input exits `30`; runtime/integrity errors exit `40`.
 
 Useful checkpoint commands:
 
 ```bash
 npm run runtime:check
 npm run test:semantic-baseline
+npm run test:verdict-semantics
+npm run test:selector:oracle
+npm run test:equal-cost-class
+npm run test:coverage-annotations
 npm run test:privacy
 npm run verify:ground-truth-isolation
 npm run test:repro
+npm run p1:vertical-slice -- --check
+npm run test:verify-claim-contract
 npm run scan:secrets
 npm run build
 npm run validate
@@ -112,9 +120,9 @@ npm run judge
 
 The command performs a production build first, then the server binds to 127.0.0.1:3000; Next.js telemetry is disabled. Open `http://127.0.0.1:3000/` or request `http://127.0.0.1:3000/api/health`, then stop the server with Ctrl+C.
 
-## P1A evidence boundary
+## Baseline and selected evidence boundaries
 
-The two pair members use the same request, seed, virtual schedule, stages, generic success status, event count, trace identifiers, and baseline telemetry. FF01 changes only the effective deployment version after approval. The separate control plane reconstructs the approved and invoked four-field action projections and observes that one run matches while the other does not.
+The matched pair keeps the same request, seed, virtual schedule, stages, generic status, event count, identifiers, and non-evidence telemetry semantics. FF01 changes only the effective deployment version after approval.
 
 Baseline telemetry contains exactly these semantic attributes:
 
@@ -125,23 +133,30 @@ tekmerion.executor.called
 tekmerion.executor.status
 ```
 
-It contains no raw prompt, raw action manifest, scenario label, family, seed, injector, partition, ground truth, expected verdict, Q04 digest, or Q06 digest. The normalizer removes trace/span identifiers and virtual timestamps. Generated local files live under `.tekmerion/`, are ignored by Git, and remain in secret-scan scope.
+Baseline evidence contains no Q04/Q06 values, so compliant and FF01 traces normalize identically and A04 remains `UNKNOWN`. The separate control-plane difference is never available to telemetry normalization or proof assessment.
 
-The control-plane divergence is not verifier evidence. The proof package consumes only strict normalized traces and therefore reports missing A04 action-equivalence evidence as `UNKNOWN`. GPT-5.6 and Codex output do not determine that result.
+The selected profile adds only the boundary-specific Q04 or Q06 digest plus fixed algorithm, algorithm-version, projection-schema-version, and canonicalization-version metadata. Q04 is built from the approved manifest at approval. Q06 is independently reconstructed from effective invocation values at the actual tool boundary; it does not reuse Q04 bytes, digest, or object identity.
+
+Both digests use one ephemeral session context and independent HMAC/canonicalization calls. Selected evidence retains no raw projection, raw manifest, prompt, session key, scenario/fault label, seed, injector, partition, ground truth, or expected verdict. Emission rejects malformed digest or metadata values before persistence. The normalizer removes identifiers and timestamps; generated local state under `.tekmerion/` remains ignored by Git and included in secret scanning.
+
+The producer writes a strict `tekmerion.p1-verification-input/1.0` artifact containing only two baseline and two selected normalized traces. The public verifier reads that artifact through a no-symlink, duplicate-key-aware, fatal-UTF-8 path and independently recomputes baseline, R05, A04, and hero results. It does not import P1B workflow code or receive raw actions, fault labels, scenario identity, or control-plane truth.
+
+R05 returns `TRUE`/A04 `PASS` when Q04 equals Q06 and `FALSE`/A04 `FAIL` when FF01 changes the invoked projection. Missing or genuinely ambiguous required evidence is `UNKNOWN`; malformed present evidence, impossible temporal ordering, schema/version/canonicalization mismatch, HMAC failure, profile-integrity failure, and evaluator failure are `ERROR`. Valid compliant and FF01 selected runs keep the hero `UNKNOWN` because coverage is incomplete; an integrity failure elevates the affected hero result to `ERROR`. No model output decides any verdict.
 
 ## Dependencies and provenance
 
 All direct dependency versions are exact. Purposes, licenses, alternatives, install effects, excluded packages, and the current production-audit exception are recorded in `docs/DEPENDENCIES.md`.
-The moderate transitive PostCSS advisory is accepted temporarily for P1A, with no high or critical production advisory present. The `@emnapi/runtime@1.11.2` optional-tree extraneous report reproduces after clean `npm ci` and remains documented rather than hidden by an unsafe override.
+The moderate transitive PostCSS advisory remains accepted temporarily through the P1B K1 candidate, with no high or critical production advisory present. The `@emnapi/runtime@1.11.2` optional-tree extraneous report reproduces after clean `npm ci` and remains documented rather than hidden by an unsafe override.
 
-Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. GPT-5.6 integration is future work; no live or recorded model artifact exists in P1A.
+Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. GPT-5.6 integration is future work; no live or recorded model artifact exists in P1A or P1B.
 
 Product research and concept development predated implementation. Implementation began only after the governing specification was frozen and corrected.
 
 ## Limits
 
-P1A proves only that the allowed baseline evidence cannot distinguish its one controlled compliant/FF01 pair, under the declared deterministic fixture. It is not a held-out experiment, a selected proof surface, or evidence that the hero guarantee is testable. It contacts no production system and performs no irreversible external action.
-P1A state-file safety assumes one writer. It rejects pre-existing traversal, symlinks, and unsupported entries, but it is not a defense against a concurrent same-user process mutating the workspace.
+P1A proves only that the allowed baseline evidence cannot distinguish its one controlled compliant/FF01 pair. P1B makes A04 decidable for that selected-evidence pair and validates exact selection mechanics only in a declared toy universe. The toy optimum is not the canonical proof surface, a held-out result, an `EvidencePackage`, a global minimum, or evidence that the hero guarantee is testable. No production system or irreversible external action is contacted.
+
+Local state and fixed fixture check/write paths assume one writer. They reject pre-existing traversal, symlinks, and unsupported entries, but they are not a defense against a concurrent same-user process racing validation and access.
 
 TEKMERION does not claim universal correctness, human-intent verification, authorization legitimacy, global minimality, complete future violation detection, guaranteed privacy, non-repudiation, or production readiness. The strongest allowed future success statement remains:
 

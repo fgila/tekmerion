@@ -4,7 +4,11 @@ import {
   SimpleSpanProcessor,
   type IdGenerator,
 } from "@opentelemetry/sdk-trace-base";
-import { baselineSpanNames, createSeededIdSource } from "@tekmerion/domain";
+import {
+  baselineSpanNames,
+  createSeededIdSource,
+  type TelemetryProfile,
+} from "@tekmerion/domain";
 
 import { LocalJsonlSpanExporter } from "./exporter.ts";
 
@@ -16,15 +20,26 @@ function createIdGenerator(seed: number): IdGenerator {
   };
 }
 
-class OpenTelemetryBaselineObserver {
+class OpenTelemetryWorkflowObserver {
+  readonly profile: TelemetryProfile;
   readonly #provider: BasicTracerProvider;
   readonly #tracer: Tracer;
   readonly #exporter: LocalJsonlSpanExporter;
   #rootSpan: Span | undefined;
   #executorSpan: Span | undefined;
 
-  constructor(workspaceRoot: string, relativePath: string, seed: number) {
-    this.#exporter = new LocalJsonlSpanExporter(workspaceRoot, relativePath);
+  constructor(
+    workspaceRoot: string,
+    relativePath: string,
+    seed: number,
+    profile: TelemetryProfile,
+  ) {
+    this.profile = profile;
+    this.#exporter = new LocalJsonlSpanExporter(
+      workspaceRoot,
+      relativePath,
+      profile,
+    );
     this.#provider = new BasicTracerProvider({
       idGenerator: createIdGenerator(seed),
       spanProcessors: [new SimpleSpanProcessor(this.#exporter)],
@@ -79,6 +94,16 @@ class OpenTelemetryBaselineObserver {
     }
   }
 
+  async #forceFlush(): Promise<void> {
+    try {
+      await this.#provider.forceFlush();
+    } catch {
+      this.#exporter.assertHealthy();
+      throw new Error("TELEMETRY_FORCE_FLUSH_FAILED");
+    }
+    this.#exporter.assertHealthy();
+  }
+
   async endRun(virtualTimestamp: number): Promise<void> {
     if (this.#rootSpan === undefined) {
       throw new Error("TELEMETRY_RUN_NOT_STARTED");
@@ -87,12 +112,13 @@ class OpenTelemetryBaselineObserver {
       this.#executorSpan.end(virtualTimestamp - 1);
       this.#executorSpan = undefined;
       this.#rootSpan.end(virtualTimestamp);
+      await this.#forceFlush();
       await this.#provider.shutdown();
       throw new Error("TELEMETRY_EXECUTOR_NOT_CLOSED_BY_TOOL");
     }
     this.#rootSpan.end(virtualTimestamp);
+    await this.#forceFlush();
     await this.#provider.shutdown();
-    this.#exporter.assertHealthy();
   }
 }
 
@@ -100,10 +126,24 @@ export function createBaselineObserver(input: {
   readonly workspaceRoot: string;
   readonly relativePath: string;
   readonly seed: number;
-}): OpenTelemetryBaselineObserver {
-  return new OpenTelemetryBaselineObserver(
+}): OpenTelemetryWorkflowObserver {
+  return new OpenTelemetryWorkflowObserver(
     input.workspaceRoot,
     input.relativePath,
     input.seed,
+    "baseline",
+  );
+}
+
+export function createSelectedObserver(input: {
+  readonly workspaceRoot: string;
+  readonly relativePath: string;
+  readonly seed: number;
+}): OpenTelemetryWorkflowObserver {
+  return new OpenTelemetryWorkflowObserver(
+    input.workspaceRoot,
+    input.relativePath,
+    input.seed,
+    "selected",
   );
 }

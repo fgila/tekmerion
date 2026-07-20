@@ -2,7 +2,7 @@
 
 ## Draft status
 
-Submission skeleton updated through the uncommitted P1A candidate. Final copy, URLs, screenshots, video, GPT-5.6 artifacts, full experiment measurements, proof-surface results, and release approval do not exist and are intentionally omitted.
+Submission skeleton updated through the uncommitted P1B K1 candidate. A toy-universe proof-surface result exists; final copy, URLs, screenshots, video, GPT-5.6 artifacts, canonical/full-experiment measurements, held-out results, and release approval do not exist and are intentionally omitted.
 
 ## Project name
 
@@ -37,27 +37,30 @@ operational guarantee
 → TESTABLE UNDER STATED ASSUMPTIONS
 ```
 
-Only the deterministic P1A baseline portion is implemented. The remainder is a specification target, not a completion claim.
+The committed P1A baseline and scoped deterministic P1B A04/toy-oracle slice are implemented. GPT-5.6 and the later canonical experiment, patch, and UI stages remain specification targets, not completion claims.
 
 ## OpenAI and Codex roles
 
-- GPT-5.6 is planned to interpret the bounded claim and propose structured candidates through a constrained schema. It will never determine final verdicts. No GPT-5.6 artifact exists at P1A.
-- Codex materialized the human-scoped P0 and current P1A repository changes. It does not approve its own output.
-- Deterministic P1A code runs the controlled pair, exports and normalizes baseline telemetry, and returns evidence sufficiency status.
+- GPT-5.6 is planned to interpret the bounded claim and propose structured candidates through a constrained schema. It will never determine final verdicts. No GPT-5.6 artifact exists in P1A or P1B.
+- Codex materialized the human-scoped P0/P1A changes and current uncommitted P1B candidate. It does not approve its own output.
+- Deterministic code runs the controlled pair, exports/normalizes baseline and selected telemetry, evaluates R05, applies total verdict semantics, and runs the exact bounded toy oracle.
 
-## P1A result
+## P1A baseline and P1B K1-candidate result
 
-The current candidate runs one compliant and one matched FF01 manifest-drift execution with the same request, seed, virtual schedule, stages, identifiers, five-event count, and generic success status. An isolated control plane observes the semantic action difference, while normalized baseline telemetry remains identical.
+The compliant and FF01 worlds remain matched in request, seed, virtual schedule, stages, identifiers, five-event count, generic status, and non-evidence telemetry semantics. Baseline normalization remains identical.
 
-Because the baseline lacks action-equivalence evidence, deterministic code reports:
+| Profile/world      | A04                  | Hero      |
+| ------------------ | -------------------- | --------- |
+| Baseline compliant | `UNKNOWN`            | `UNKNOWN` |
+| Baseline FF01      | `UNKNOWN`            | `UNKNOWN` |
+| Selected compliant | `PASS` (`R05=TRUE`)  | `UNKNOWN` |
+| Selected FF01      | `FAIL` (`R05=FALSE`) | `UNKNOWN` |
 
-```text
-A04: UNKNOWN
-Hero: UNKNOWN
-UNTESTABLE WITH CURRENT EVIDENCE
-```
+The hero stays `UNKNOWN` because A01-A03 and A05-A07 are uncovered. The exact toy oracle considers eight subsets, finds six sufficient surfaces and two equal-primary-cost optima, and selects representative `TR01` / `TQ01` after preserving the class.
 
-The P1A validation pipeline passes 71 tests across unit, integration, privacy, isolation, and replay suites, including 20 reset/replay cycles. This is a baseline-insufficiency result for one controlled pair, not K1, a held-out experiment, or a claim that the hero guarantee is testable.
+A separate producer persists a strict versioned input containing only neutral normalized-trace tuples. The public verifier safely loads that input and independently recomputes outcomes without workflow, fault-family, scenario, or control-plane access.
+
+The five non-overlapping suites pass 189 unique tests, including normalizer non-degeneracy, complete verdict precedence, selector closure/equal-cost behavior, counterfactual isolation, persisted-input safety, block-before-emission privacy, and reproducibility. Automated K1 checks pass, but human K1 approval remains pending. This is not held-out evidence, canonical/global minimality, or hero testability.
 
 ## Provenance disclosure
 
@@ -65,20 +68,21 @@ Product research and concept development predated implementation. The original s
 
 ## Safety and privacy position
 
-The P1A workflow is bounded to synthetic local data and a simulated tool. It contacts no production infrastructure. Baseline telemetry and normalized evidence retain no raw prompts, raw action manifests, scenario labels, ground truth, or action-projection digests. Generated files remain local under `.tekmerion/`. Digests planned for later phases will not establish anonymity, authorization, attestation, or non-repudiation.
+The workflow is bounded to synthetic local data and a simulated tool and contacts no production infrastructure. Baseline evidence retains no action-projection digests. Beyond baseline generic telemetry, the selected profile adds only session-scoped HMAC digests and fixed algorithm/schema/canonicalization metadata as claim-specific action evidence, never raw projections, manifests, prompts, keys, scenario labels, or ground truth. Generated files remain local under `.tekmerion/`. Digests do not establish anonymity, authorization, attestation, or non-repudiation.
 
 ## Current limitations
 
-- Human P1A review is pending.
-- Q04/Q06 proof-surface instrumentation and R05 are absent.
+- Explicit human K1 review is pending; P1B remains uncommitted.
+- The exact selection result is toy-only; canonical synthesis/held-out selection, ablation, and an `EvidencePackage` are absent.
 - GPT-5.6 live/recorded paths are absent.
-- FF02–FF04, synthesis/held-out catalogs, exact selection, ablation, patching, and the full product UI are absent.
-- The production dependency audit has two disclosed moderate PostCSS findings and zero high/critical findings.
+- FF02-FF04, P2 patching, and the full product UI are absent.
+- The production audit has two temporarily accepted moderate PostCSS findings and zero high/critical findings.
+- The reproducible `@emnapi/runtime@1.11.2` optional-tree extraneous anomaly remains documented.
 
 ## Submission assets
 
 - Repository URL: to be confirmed before submission.
-- Judge instructions: P1A-only review path in `hackathon/JUDGE_GUIDE.md`; final guide pending.
+- Judge instructions: P1B K1-candidate review path in `hackathon/JUDGE_GUIDE.md`; final guide pending.
 - Demo video: not recorded.
 - Screenshots: not captured.
 - Session ID: not recorded.

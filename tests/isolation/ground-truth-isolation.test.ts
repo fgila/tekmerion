@@ -57,7 +57,7 @@ describe("ground-truth and verifier isolation", () => {
     }
   });
 
-  test("enforces exact names, attributes, values, empty events, and baseline profile", () => {
+  test("enforces exact names, attributes, values, empty events, and profile contracts", () => {
     expect(telemetryEventSchema.parse(baseEvent)).toEqual(baseEvent);
     expect(() =>
       telemetryEventSchema.parse({ ...baseEvent, name: "raw-name" }),
@@ -68,12 +68,12 @@ describe("ground-truth and verifier isolation", () => {
         events: [{ name: "raw-event", virtualTimestamp: 1, attributes: {} }],
       }),
     ).toThrow();
-    expect(() =>
+    expect(
       telemetryEventSchema.parse({
         ...baseEvent,
         provenance: { ...baseEvent.provenance, telemetryProfile: "selected" },
-      }),
-    ).toThrow();
+      }).provenance.telemetryProfile,
+    ).toBe("selected");
     expect(() =>
       telemetryEventSchema.parse({
         ...baseEvent,
@@ -100,13 +100,14 @@ describe("ground-truth and verifier isolation", () => {
     expect(text).not.toContain("openai");
   });
 
-  test("baseline implementation does not instantiate candidate evidence or R05", () => {
+  test("P1A baseline-only paths remain free of selected evidence and R05", () => {
     const root = process.cwd();
-    const implementationSources = [
-      ...sourceFiles(resolve(root, "packages")),
-      ...sourceFiles(resolve(root, "scripts")),
+    const baselineSources = [
+      resolve(root, "packages/proof/src/baseline.ts"),
+      resolve(root, "scripts/p1a-lib.ts"),
+      resolve(root, "scripts/run-p1a.ts"),
     ];
-    const text = implementationSources
+    const text = baselineSources
       .map((path) => readFileSync(path, "utf8"))
       .join("\n");
     expect(text).not.toContain("approved_action_projection_digest");

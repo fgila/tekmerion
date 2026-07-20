@@ -7,18 +7,26 @@ const commands = [
   ["lint", 0],
   ["typecheck", 0],
   ["test:unit", 0],
+  ["test:verdict-semantics", 0],
+  ["test:selector:oracle", 0],
+  ["test:equal-cost-class", 0],
+  ["test:coverage-annotations", 0],
   ["test:integration", 0],
   ["test:privacy", 0],
   ["verify:ground-truth-isolation", 0],
   ["test:repro", 0],
+  ["p1:vertical-slice -- --check", 0],
+  ["test:verify-claim-contract", 0],
+  ["verify", 0],
   ["build", 0],
   ["verify:claim", 20],
   // Keep the scanner last because verify:claim regenerates ignored state.
   ["scan:secrets", 0],
 ];
 
-for (const [script, expectedStatus] of commands) {
-  const result = spawnSync("npm", ["run", script], {
+for (const [scriptWithArguments, expectedStatus] of commands) {
+  const [script, ...argumentsAfterSeparator] = scriptWithArguments.split(" ");
+  const result = spawnSync("npm", ["run", script, ...argumentsAfterSeparator], {
     cwd: process.cwd(),
     env: process.env,
     stdio: "inherit",
@@ -33,5 +41,5 @@ for (const [script, expectedStatus] of commands) {
 }
 
 console.log(
-  "P1A validation complete; verify:claim returned expected UNKNOWN (20).",
+  "P1/K1 validation complete; hero verify:claim returned expected UNKNOWN (20).",
 );

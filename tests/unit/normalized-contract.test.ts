@@ -109,18 +109,25 @@ describe("normalized trace contract", () => {
         }
       },
     },
-    {
-      name: "stage timestamps out of workflow order",
-      mutate: (events: ReturnType<typeof completeTelemetryFixture>) => {
-        events[0] = { ...events[0]!, virtualTimestamp: 25 };
-      },
-    },
   ])("marks $name as invalid topology", ({ mutate }) => {
     const events = completeTelemetryFixture();
     mutate(events);
     const trace = normalizeTelemetry(events, "baseline");
     expect(trace.complete).toBe(false);
     expect(trace.issues.map((issue) => issue.code)).toContain(
+      "TOPOLOGY_INVALID",
+    );
+  });
+
+  test("marks impossible stage ordering as a distinct integrity issue", () => {
+    const events = completeTelemetryFixture();
+    events[0] = { ...events[0]!, virtualTimestamp: 25 };
+    const trace = normalizeTelemetry(events, "baseline");
+    expect(trace.complete).toBe(false);
+    expect(trace.issues.map((issue) => issue.code)).toContain(
+      "ORDERING_INVALID",
+    );
+    expect(trace.issues.map((issue) => issue.code)).not.toContain(
       "TOPOLOGY_INVALID",
     );
   });

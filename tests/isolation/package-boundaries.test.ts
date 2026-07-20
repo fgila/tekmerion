@@ -145,21 +145,62 @@ describe("P1A package and source isolation", () => {
       .join("\n");
     expect(protectedText).not.toContain("@tekmerion/workflow");
     expect(protectedText).not.toContain("control-plane");
+
     expect(protectedText).not.toContain(".tekmerion/control");
     expect(protectedText).not.toContain("openai");
 
-    const implementationSources = [
-      ...sourceFiles(resolve(root, "apps")),
-      ...sourceFiles(resolve(root, "packages")),
-      ...sourceFiles(resolve(root, "scripts")),
+    const verifierSources = [
+      resolve(root, "packages/proof/src/r05.ts"),
+      resolve(root, "packages/proof/src/verdict.ts"),
     ];
-    const implementationText = implementationSources
+    const verifierText = verifierSources
       .map((path) => readFileSync(path, "utf8"))
       .join("\n");
-    expect(implementationText).not.toContain(
-      "approved_action_projection_digest",
-    );
-    expect(implementationText).not.toContain("tool_action_projection_digest");
-    expect(implementationText).not.toContain('predicateId: "R05"');
+    for (const forbidden of [
+      "scenarioId",
+      "faultFamily",
+      "expectedResult",
+      "expectedGroundTruth",
+      "manifestDriftMutation",
+      ".tekmerion/control",
+    ]) {
+      expect(verifierText).not.toContain(forbidden);
+    }
+  });
+
+  test("keeps the public verifier isolated from workflow and control truth", () => {
+    const verifierSources = [
+      resolve(root, "scripts/verify-claim-lib.ts"),
+      resolve(root, "scripts/verify-claim.ts"),
+    ];
+    const verifierText = verifierSources
+      .map((path) => readFileSync(path, "utf8"))
+      .join("\n");
+    for (const forbidden of [
+      "@tekmerion/compiler",
+      "openai",
+      "FF01",
+      "ff01",
+      "p1b-lib",
+      "runP1b",
+      "assertP1bContract",
+      "@tekmerion/workflow",
+      "control-plane",
+      ".tekmerion/control",
+      "controlPlane",
+      "approvedAction",
+      "invokedAction",
+      "actionsEquivalent",
+      "faultFamily",
+      "expectedResult",
+      "scenarioId",
+      "manifestDriftMutation",
+      "held-out",
+    ]) {
+      expect(verifierText).not.toContain(forbidden);
+    }
+    expect(verifierText).toContain("@tekmerion/domain");
+    expect(verifierText).toContain("@tekmerion/proof");
+    expect(verifierText).toContain("@tekmerion/telemetry");
   });
 });

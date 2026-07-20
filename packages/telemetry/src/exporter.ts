@@ -6,10 +6,12 @@ import {
   baselineAttributeNames,
   baselineSpanNames,
   canonicalJson,
+  selectedEvidenceAttributeNames,
   telemetryEventSchema,
   workflowStages,
   type JsonPrimitive,
   type TelemetryEvent,
+  type TelemetryProfile,
 } from "@tekmerion/domain";
 
 import {
@@ -18,6 +20,10 @@ import {
 } from "./state-files.ts";
 
 const baselineAllowlist = new Set<string>(baselineAttributeNames);
+const selectedAllowlist = new Set<string>([
+  ...baselineAttributeNames,
+  ...selectedEvidenceAttributeNames,
+]);
 
 function toVirtualMilliseconds(time: readonly [number, number]): number {
   return time[0] * 1_000 + Math.floor(time[1] / 1_000_000);
@@ -37,25 +43,31 @@ function toPrimitive(value: unknown): JsonPrimitive {
 
 function filteredAttributes(
   attributes: ReadableSpan["attributes"] | undefined,
+  profile: TelemetryProfile,
 ): Record<string, JsonPrimitive> {
   if (attributes === undefined) return {};
+  const allowlist =
+    profile === "baseline" ? baselineAllowlist : selectedAllowlist;
   const result: Record<string, JsonPrimitive> = {};
   for (const key of Object.keys(attributes).sort()) {
-    if (baselineAllowlist.has(key)) {
+    if (allowlist.has(key)) {
       result[key] = toPrimitive(attributes[key]);
     }
   }
   return result;
 }
 
-function spanToTelemetryEvent(span: ReadableSpan): TelemetryEvent | undefined {
+function spanToTelemetryEvent(
+  span: ReadableSpan,
+  profile: TelemetryProfile,
+): TelemetryEvent | undefined {
   const stageValue = span.attributes["tekmerion.workflow.stage"];
   const stage = workflowStages.find((candidate) => candidate === stageValue);
   if (stage === undefined) return undefined;
 
   const spanContext = span.spanContext();
   const parentSpanId = span.parentSpanContext?.spanId;
-  return telemetryEventSchema.parse({
+  const parsed = telemetryEventSchema.safeParse({
     schemaVersion: TELEMETRY_SCHEMA_VERSION,
     traceId: spanContext.traceId,
     spanId: spanContext.spanId,
@@ -63,13 +75,17 @@ function spanToTelemetryEvent(span: ReadableSpan): TelemetryEvent | undefined {
     name: baselineSpanNames[stage],
     stage,
     virtualTimestamp: toVirtualMilliseconds(span.startTime),
-    attributes: filteredAttributes(span.attributes),
+    attributes: filteredAttributes(span.attributes, profile),
     events: [],
     provenance: {
-      telemetryProfile: "baseline",
+      telemetryProfile: profile,
       schemaVersion: TELEMETRY_PROVENANCE_VERSION,
     },
   });
+  if (!parsed.success) {
+    throw new Error("TELEMETRY_EVENT_INVALID");
+  }
+  return parsed.data;
 }
 
 function compareEvents(left: TelemetryEvent, right: TelemetryEvent): number {
@@ -83,14 +99,20 @@ function compareEvents(left: TelemetryEvent, right: TelemetryEvent): number {
 export class LocalJsonlSpanExporter implements SpanExporter {
   readonly #workspaceRoot: string;
   readonly #relativePath: string;
+  readonly #profile: TelemetryProfile;
   readonly #events: TelemetryEvent[] = [];
   #failure: Error | undefined;
   #closed = false;
 
-  constructor(workspaceRoot: string, relativePath: string) {
+  constructor(
+    workspaceRoot: string,
+    relativePath: string,
+    profile: TelemetryProfile = "baseline",
+  ) {
     validateProjectStateOutput(workspaceRoot, relativePath);
     this.#workspaceRoot = workspaceRoot;
     this.#relativePath = relativePath;
+    this.#profile = profile;
   }
 
   export(
@@ -105,7 +127,7 @@ export class LocalJsonlSpanExporter implements SpanExporter {
 
     try {
       for (const span of spans) {
-        const event = spanToTelemetryEvent(span);
+        const event = spanToTelemetryEvent(span, this.#profile);
         if (event !== undefined) this.#events.push(event);
       }
       resultCallback({ code: 0 });
@@ -116,12 +138,8 @@ export class LocalJsonlSpanExporter implements SpanExporter {
     }
   }
 
-  async forceFlush(): Promise<void> {}
-
-  async shutdown(): Promise<void> {
-    this.#closed = true;
+  #persist(): void {
     if (this.#failure !== undefined) throw this.#failure;
-
     const content = [...this.#events]
       .sort(compareEvents)
       .map((event) => canonicalJson(event))
@@ -131,6 +149,17 @@ export class LocalJsonlSpanExporter implements SpanExporter {
       this.#relativePath,
       content === "" ? "" : `${content}\n`,
     );
+  }
+
+  async forceFlush(): Promise<void> {
+    if (this.#closed) throw new Error("TELEMETRY_EXPORTER_CLOSED");
+    this.#persist();
+  }
+
+  async shutdown(): Promise<void> {
+    if (this.#closed) return;
+    this.#persist();
+    this.#closed = true;
   }
 
   assertHealthy(): void {

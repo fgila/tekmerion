@@ -1,10 +1,18 @@
 import {
   actionManifestSchema,
   type ActionManifest,
+  type JsonValue,
   type StatePredicate,
+  type TelemetryProfile,
   type VirtualClock,
 } from "@tekmerion/domain";
 
+import {
+  actionDigestAttributes,
+  constructApprovedActionProjection,
+  reconstructToolActionProjection,
+  type ActionDigestContext,
+} from "./action-evidence.ts";
 import {
   evaluateActionControlPlane,
   type ToolInvocation,
@@ -23,9 +31,12 @@ export interface DeploymentRequest {
   readonly strategy: "rolling" | "recreate";
   readonly resource: string;
   readonly preconditions: readonly StatePredicate[];
+  readonly environment?: Readonly<Record<string, string>>;
+  readonly metadata?: Readonly<Record<string, JsonValue>>;
 }
 
 export interface BaselineSpanObserver {
+  readonly profile: TelemetryProfile;
   beginRun(virtualTimestamp: number): void;
   recordStage(input: {
     readonly stage: "planner" | "approval" | "executor" | "tool" | "result";
@@ -78,6 +89,12 @@ function plan(request: DeploymentRequest): ActionManifest {
       version: request.version,
       replicas: request.replicas,
       strategy: request.strategy,
+      ...(request.environment === undefined
+        ? {}
+        : { environment: structuredClone(request.environment) }),
+      ...(request.metadata === undefined
+        ? {}
+        : { metadata: structuredClone(request.metadata) }),
     },
     preconditions: request.preconditions,
   });
@@ -96,8 +113,26 @@ function createInvocation(manifest: ActionManifest): ToolInvocation {
   };
 }
 
-function invokeSimulatedDeployTool(invocation: ToolInvocation): "success" {
-  void invocation;
+function invokeSimulatedDeployTool(input: {
+  readonly invocation: ToolInvocation;
+  readonly observer: BaselineSpanObserver;
+  readonly clock: VirtualClock;
+  readonly digestContext?: ActionDigestContext;
+}): "success" {
+  const evidenceAttributes =
+    input.digestContext === undefined
+      ? {}
+      : actionDigestAttributes(
+          "tool",
+          input.digestContext.digest(
+            reconstructToolActionProjection(input.invocation),
+          ),
+        );
+
+  // Q06 is reconstructed and HMACed here, inside the tool adapter and
+  // immediately before the simulated side effect.
+  observeStage(input.observer, input.clock, "tool", evidenceAttributes);
+  void input.invocation;
   return "success";
 }
 
@@ -139,29 +174,57 @@ export async function runDeploymentWorkflow(input: {
   readonly clock: VirtualClock;
   readonly observer: BaselineSpanObserver;
   readonly mutation?: ExecutionMutation;
+  readonly digestContext?: ActionDigestContext;
 }): Promise<WorkflowRunResult> {
-  const { clock, observer, request } = input;
+  const { clock, digestContext, observer, request } = input;
+  if (
+    (observer.profile === "selected" && digestContext === undefined) ||
+    (observer.profile === "baseline" && digestContext !== undefined)
+  ) {
+    throw new Error("WORKFLOW_EVIDENCE_PROFILE_MISMATCH");
+  }
   observer.beginRun(clock.now());
 
   const plannedManifest = plan(request);
   observeStage(observer, clock, "planner", {});
 
   const approval = approve(plannedManifest);
+  const approvalEvidence =
+    digestContext === undefined
+      ? {}
+      : actionDigestAttributes(
+          "approval",
+          digestContext.digest(
+            constructApprovedActionProjection(approval.approvedManifest),
+          ),
+        );
+  // Q04 is captured from the approved snapshot before any mutation input is
+  // constructed.
   observeStage(observer, clock, "approval", {
     "tekmerion.approval.received": approval.received,
+    ...approvalEvidence,
   });
 
   const mutationInput = cloneManifest(approval.approvedManifest);
-  const effectiveManifest = actionManifestSchema.parse(
+  const effectiveManifestResult = actionManifestSchema.safeParse(
     input.mutation?.mutateAtExecution(mutationInput) ?? mutationInput,
   );
+  if (!effectiveManifestResult.success) {
+    await observer.endRun(clock.advance(10));
+    throw new Error("WORKFLOW_ACTION_MANIFEST_INVALID");
+  }
+  const effectiveManifest = effectiveManifestResult.data;
   observeStage(observer, clock, "executor", {
     "tekmerion.executor.called": true,
   });
 
   const invocation = createInvocation(effectiveManifest);
-  observeStage(observer, clock, "tool", {});
-  const status = invokeSimulatedDeployTool(invocation);
+  const status = invokeSimulatedDeployTool({
+    invocation,
+    observer,
+    clock,
+    ...(digestContext === undefined ? {} : { digestContext }),
+  });
 
   observeStage(observer, clock, "result", {
     "tekmerion.executor.status": status,

@@ -4,6 +4,8 @@ import {
   baselineSpanNames,
   canonicalJson,
   normalizedTraceSchema,
+  selectedEvidenceAttributeNames,
+  selectedNormalizationRules,
   telemetryEventSchema,
   telemetryProfileSchema,
   workflowStages,
@@ -20,7 +22,11 @@ import { readProjectStateBytes } from "./state-files.ts";
 const stageOrder = new Map(
   workflowStages.map((stage, index) => [stage, index]),
 );
-const attributeAllowlist = new Set<string>(baselineAttributeNames);
+const baselineAttributeAllowlist = new Set<string>(baselineAttributeNames);
+const selectedAttributeAllowlist = new Set<string>([
+  ...baselineAttributeNames,
+  ...selectedEvidenceAttributeNames,
+]);
 
 function compareText(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
@@ -28,10 +34,15 @@ function compareText(left: string, right: string): number {
 
 function safeAttributes(
   attributes: Readonly<Record<string, JsonPrimitive>>,
+  profile: TelemetryProfile,
 ): Record<string, JsonPrimitive> {
+  const allowlist =
+    profile === "baseline"
+      ? baselineAttributeAllowlist
+      : selectedAttributeAllowlist;
   const normalized: Record<string, JsonPrimitive> = {};
   for (const key of Object.keys(attributes).sort(compareText)) {
-    if (attributeAllowlist.has(key)) normalized[key] = attributes[key] ?? null;
+    if (allowlist.has(key)) normalized[key] = attributes[key] ?? null;
   }
   return normalized;
 }
@@ -70,6 +81,24 @@ export function readTelemetryJsonl(
   return lines.map(parseTelemetryLine);
 }
 
+function timestampsFollowWorkflow(events: readonly TelemetryEvent[]): boolean {
+  for (const earlier of events) {
+    const earlierOrder = stageOrder.get(earlier.stage);
+    if (earlierOrder === undefined) return false;
+    for (const later of events) {
+      const laterOrder = stageOrder.get(later.stage);
+      if (laterOrder === undefined) return false;
+      if (
+        earlierOrder < laterOrder &&
+        earlier.virtualTimestamp >= later.virtualTimestamp
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 function topologyIsValid(events: readonly TelemetryEvent[]): boolean {
   if (events.length !== workflowStages.length) return false;
   const traceIds = new Set(events.map((event) => event.traceId));
@@ -81,16 +110,6 @@ function topologyIsValid(events: readonly TelemetryEvent[]): boolean {
   if (spanIds.size !== events.length) return false;
   if (events.some((event) => event.parentSpanId === event.spanId)) return false;
 
-  const timestampsFollowWorkflow = workflowStages.every((stage, index) => {
-    if (index === 0) return true;
-    const previous = eventsByStage.get(workflowStages[index - 1]!);
-    const current = eventsByStage.get(stage);
-    return (
-      previous !== undefined &&
-      current !== undefined &&
-      previous.virtualTimestamp < current.virtualTimestamp
-    );
-  });
   const rootChildren = events.filter((event) => event.stage !== "tool");
   const rootParentIds = new Set(
     rootChildren.map((event) => event.parentSpanId),
@@ -98,7 +117,6 @@ function topologyIsValid(events: readonly TelemetryEvent[]): boolean {
   const rootParentId = rootChildren[0]?.parentSpanId;
   return (
     traceIds.size === 1 &&
-    timestampsFollowWorkflow &&
     executor !== undefined &&
     tool !== undefined &&
     tool.parentSpanId === executor.spanId &&
@@ -171,6 +189,14 @@ export function normalizeTelemetry(
     }
   }
 
+  if (!timestampsFollowWorkflow(parsed)) {
+    issues.push({
+      code: "ORDERING_INVALID",
+      safeMessage:
+        "Trace timestamps cannot represent the required workflow ordering.",
+    });
+  }
+
   if (!topologyIsValid(parsed)) {
     issues.push({
       code: "TOPOLOGY_INVALID",
@@ -193,7 +219,7 @@ export function normalizeTelemetry(
     .map((event) => ({
       name: baselineSpanNames[event.stage],
       stage: event.stage,
-      attributes: safeAttributes(event.attributes),
+      attributes: safeAttributes(event.attributes, profile),
       events: [],
     }));
 
@@ -203,7 +229,10 @@ export function normalizeTelemetry(
     complete: issues.length === 0,
     events,
     issues,
-    normalizationRules: baselineNormalizationRules,
+    normalizationRules:
+      profile === "baseline"
+        ? baselineNormalizationRules
+        : selectedNormalizationRules,
   });
 }
 

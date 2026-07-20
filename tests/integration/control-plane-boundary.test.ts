@@ -67,6 +67,7 @@ describe("P1A control-plane boundaries", () => {
       },
     };
     const observer: BaselineSpanObserver = {
+      profile: "baseline",
       beginRun() {},
       recordStage() {},
       async endRun() {},

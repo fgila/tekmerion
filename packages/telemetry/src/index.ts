@@ -4,9 +4,10 @@ export {
   readTelemetryJsonl,
   semanticTraceJson,
 } from "./normalize.ts";
-export { createBaselineObserver } from "./observer.ts";
+export { createBaselineObserver, createSelectedObserver } from "./observer.ts";
 export {
   readProjectStateBytes,
+  readProjectStateJson,
   validateProjectStateOutput,
   writeProjectStateText,
 } from "./state-files.ts";

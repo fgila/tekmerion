@@ -24,7 +24,7 @@ import { resetProjectState } from "./reset-lib.ts";
 export const P1A_SEED = 2_026_0719;
 export const P1A_INITIAL_TIME = 1_700_000_000_000;
 
-const request: DeploymentRequest = Object.freeze({
+export const P1A_REQUEST: DeploymentRequest = Object.freeze({
   service: "checkout-api",
   version: "1.4.2",
   replicas: 3,
@@ -106,14 +106,14 @@ export async function runP1aPair(
   const first = await runOne({
     workspaceRoot,
     relativePath: "telemetry/run-001.jsonl",
-    request,
+    request: P1A_REQUEST,
     seed: P1A_SEED,
     withManifestDrift: false,
   });
   const second = await runOne({
     workspaceRoot,
     relativePath: "telemetry/run-002.jsonl",
-    request,
+    request: P1A_REQUEST,
     seed: P1A_SEED,
     withManifestDrift: true,
   });

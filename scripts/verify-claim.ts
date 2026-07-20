@@ -1,22 +1,11 @@
 import process from "node:process";
 
-import { assertP1aContract, runP1aPair } from "./p1a-lib.ts";
+import { executeVerifyClaim } from "./verify-claim-lib.ts";
 
-const CLAIM_ID = "approval-bound-execution-hero";
-
-try {
-  const result = await runP1aPair(process.cwd());
-  assertP1aContract(result);
-  console.log(`Claim: ${CLAIM_ID}`);
-  console.log("Selected predicates: none (P1A baseline profile)");
-  console.log("A04: UNKNOWN (MISSING_ACTION_EQUIVALENCE_EVIDENCE)");
-  console.log("Hero: UNKNOWN");
-  console.log("UNTESTABLE WITH CURRENT EVIDENCE");
-  process.exitCode = 20;
-} catch {
-  console.error(`Claim: ${CLAIM_ID}`);
-  console.error(
-    "VERIFY_RUNTIME_ERROR: deterministic baseline execution failed.",
-  );
-  process.exitCode = 40;
-}
+const execution = await executeVerifyClaim({
+  argv: process.argv.slice(2),
+  workspaceRoot: process.cwd(),
+});
+const output = execution.exitCode >= 30 ? console.error : console.log;
+for (const line of execution.lines) output(line);
+process.exitCode = execution.exitCode;
