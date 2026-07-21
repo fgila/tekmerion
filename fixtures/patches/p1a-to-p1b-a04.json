@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "tekmerion.recorded-codex-patch/1.0",
+  "fromCommit": "116aa306eafd90eda1493e7b4c624962796b24d3",
+  "toCommit": "7fad2b81d893dddae168c163295ec6cfa30cf337",
+  "paths": [
+    "packages/proof/src/r05.ts",
+    "packages/telemetry/src/normalize.ts",
+    "packages/workflow/src/action-evidence.ts",
+    "packages/workflow/src/workflow.ts",
+    "tests/integration/p1-vertical-slice.test.ts",
+    "tests/integration/selected-boundaries.test.ts",
+    "tests/privacy/selected-privacy.test.ts"
+  ],
+  "diffSha256": "sha256:0ed595131c430b35e32cb90594b35acdf36fcb555e1ee4f1975709c66509a6bf",
+  "lineStatistics": {
+    "filesChanged": 7,
+    "insertions": 905,
+    "deletions": 21
+  },
+  "provenance": {
+    "materializer": "Codex",
+    "materialization": "Codex-materialized",
+    "reviewStatus": "human-reviewed",
+    "source": "git-history",
+    "scope": "P1A baseline to P1B A04 proof-surface implementation"
+  }
+}

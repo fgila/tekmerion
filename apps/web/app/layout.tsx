@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import "./globals.css";
+
 export const metadata: Metadata = {
-  title: "TEKMERION",
-  description: "Proof Surface Compiler",
+  title: "TEKMERION — No-key judge replay",
+  description:
+    "A bounded replay of proof-surface compilation and deterministic A04 verification.",
 };
 
 export default function RootLayout({

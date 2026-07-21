@@ -200,3 +200,13 @@ No live or recorded model artifact, selected full-catalog surface, executable he
 - The complete validated matrix passed: 114 compiler tests, 141 unit tests, 53 integration tests, 13 privacy tests, 27 isolation tests, two held-out-isolation tests, nine reproducibility tests, P1/P2 replay, build, expected hero `UNKNOWN` exit `20`, and secret scan under Node.js `24.15.0` / npm `11.12.1`.
 - The first full validation attempt stopped on one obsolete “fixture absent” test. It was retargeted to a deliberately unconfigured workspace; focused and complete reruns passed. This was a test expectation migration, not a model or promotion failure.
 - P3B does not claim a selected A01-A07 surface, held-out validation, canonical full-hero minimality, universal correctness, or human-intent proof. Only A04 remains a fully validated proof slice; the hero remains `UNKNOWN`.
+
+## Minimum no-key judge replay evidence
+
+- The replay loads only strict committed P1, P2, P3B, and recorded-patch fixtures. It proves the recorded compiler performs zero fetch calls and starts Next.js only on `127.0.0.1` with `OPENAI_API_KEY` removed.
+- The judge page displays the bounded guarantee, matched baseline blindness, reviewed GPT-5.6 candidates/mappings/rejections, historical Codex materialization, deterministic A04 outcomes, the complete 12-pair synthesis catalog, and explicit assumptions/limits.
+- Historical patch provenance is fixed to P1A `116aa306eafd90eda1493e7b4c624962796b24d3` and P1B `7fad2b81d893dddae168c163295ec6cfa30cf337`, seven files, +905/-21, checksum `sha256:0ed595131c430b35e32cb90594b35acdf36fcb555e1ee4f1975709c66509a6bf`, `Codex-materialized` / `human-reviewed`.
+- `env -u OPENAI_API_KEY npm run judge:check` returned HTTP 200 and verified baseline `UNKNOWN`, selected compliant `PASS`, selected FF01 `FAIL`, hero `UNKNOWN`, patch checksum, and localhost-only network.
+- The final requested closeout passed in 160.5 seconds, including clean `npm ci`, formatting, zero-warning lint, strict types, privacy, ground-truth/held-out isolation, P1/P2 replay, build, audit, scanner, and one complete `npm run validate`.
+- Full validation passed 114 compiler, 141 unit, 55 integration, 13 privacy, 27 isolation, and nine reproducibility tests. The scanner found zero findings across 195 working-tree files and 12 commits. The audit reported only the two documented moderate PostCSS advisories and no high/critical production finding.
+- The in-app browser runtime remained unavailable because its Windows sandbox helper exited with `helper_unknown_error`; automated production rendering and HTTP checks passed, but interactive visual/responsive QA is explicitly pending.

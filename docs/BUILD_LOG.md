@@ -220,3 +220,19 @@ This repository task is being carried out in the primary Codex implementation th
 - **Scope boundary:** The artifact is a candidate proposal for A01-A07, not a selected surface or verifier verdict. Only the existing A04 slice is fully validated. The hero remains `UNKNOWN`; held-out/full-hero validation and canonical full-hero minimality are not claimed.
 - **Checkpoint status:** P3B validation is complete; the exact atomic commit and push are pending in this operation.
 - **Next gate:** Commit and push P3B only, confirm a clean tree, then begin the separate minimum judge-replay phase.
+
+## 2026-07-21 - Minimum no-key judge replay
+
+- **Recorded:** `2026-07-21T04:43:01-06:00`
+- **Baseline commit:** `e7a47641a3f990c380583bd2050755edbfc6b363` (`feat(compiler): add reviewed GPT-5.6 claim artifact`)
+- **Task:** Build the minimum submission-ready localhost replay from committed P1-P3B evidence without starting P4, held-out execution, or full-hero selection.
+- **Replay:** Added a strict fixture loader, no-key/zero-fetch proof, localhost-only production server/check, and seven-chapter judge page covering the claim, evidence blindness, reviewed model artifact, historical Codex patch, deterministic verdicts, synthesis catalog, and limits.
+- **Patch evidence:** Generated the exact seven-file P1A-to-P1B diff from `116aa306eafd90eda1493e7b4c624962796b24d3` to `7fad2b81d893dddae168c163295ec6cfa30cf337`; checksum `sha256:0ed595131c430b35e32cb90594b35acdf36fcb555e1ee4f1975709c66509a6bf`; provenance `Codex-materialized` / `human-reviewed`. Replay verifies but does not apply it.
+- **UI:** The responsive server-rendered page uses visible status text/symbols, a skip link, semantic headings, overflow-safe code/diff regions, and explicit recorded/reviewed labels. Automated production HTTP validation passed at `127.0.0.1`.
+- **Safety:** The judge strips `OPENAI_API_KEY`, proves recorded compilation makes zero fetch calls, validates all committed inputs as unknown, contacts no production system, and keeps the hero `UNKNOWN`.
+- **Validation:** The requested 18-command closeout passed in 160.5 seconds under Node.js `24.15.0` / npm `11.12.1`. `judge:check` returned HTTP 200 with baseline `UNKNOWN`, compliant `PASS`, FF01 `FAIL`, hero `UNKNOWN`; full validation passed 114 compiler, 141 unit, 55 integration, 13 privacy, 27 isolation, and nine reproducibility tests. Secret scan found zero findings across 195 working-tree files and 12 commits.
+- **Dependency audit:** `npm audit --omit=dev --audit-level=high` exited zero with the two documented moderate PostCSS advisories and no high/critical production finding.
+- **Environment deviation:** The required in-app browser controller failed before launch with desktop sandbox `helper_unknown_error`; no alternate browser stack was substituted. Automated production build, localhost bind, HTTP content, health endpoint, and responsive CSS checks passed; final interactive visual QA remains pending.
+- **Scope:** No dependency/lockfile change, live model request, PatchSpec application, held-out payload/result, canonical A01-A07 selection, EvidencePackage, benchmark, or full-hero success claim was added.
+- **Checkpoint status:** Code and deterministic validation are complete. A final approved in-app browser retry reproduced the same desktop sandbox helper failure; exact commit/push remains pending in this operation.
+- **Next gate:** Create and push only `feat(web): add no-key TEKMERION judge replay`, then confirm the clean synchronized tree.

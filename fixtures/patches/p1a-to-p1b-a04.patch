@@ -1,0 +1,1091 @@
+diff --git a/packages/proof/src/r05.ts b/packages/proof/src/r05.ts
+new file mode 100644
+index 0000000..81c32c8
+--- /dev/null
++++ b/packages/proof/src/r05.ts
+@@ -0,0 +1,292 @@
++import {
++  ACTION_CANONICALIZATION_VERSION,
++  ACTION_DIGEST_ALGORITHM,
++  ACTION_DIGEST_ALGORITHM_VERSION,
++  ACTION_PROJECTION_SCHEMA_VERSION,
++  actionDigestContextIdSchema,
++  canonicalJson,
++  normalizedTraceSchema,
++  r05ResultSchema,
++  selectedAssessmentSchema,
++  type JsonPrimitive,
++  type NormalizedTrace,
++  type R05Result,
++  type SelectedAssessment,
++} from "@tekmerion/domain";
++
++export const R05_COVERAGE_ANNOTATION = Object.freeze({
++  predicateId: "R05",
++  requiredProbeIds: ["Q04", "Q06"] as const,
++  coversObligationIds: ["A04"] as const,
++  coverageReviewStatus: "human-approved" as const,
++  evaluatorId: "approved_action_equals_actual_tool_action",
++  coverageRationale:
++    "Independently recomputed approval-bound and tool-bound canonical action projections cover A04 action equivalence only.",
++});
++
++const DIGEST_PATTERN = /^hmac-sha256:jcs-1:[0-9a-f]{64}$/u;
++const metadataKeys = [
++  "tekmerion.evidence.digest_context_id",
++  "tekmerion.evidence.digest_algorithm",
++  "tekmerion.evidence.digest_algorithm_version",
++  "tekmerion.evidence.projection_schema_version",
++  "tekmerion.evidence.canonicalization_version",
++] as const;
++
++interface ParsedBoundaryEvidence {
++  readonly digest: string;
++  readonly contextId: string;
++  readonly algorithm: string;
++  readonly algorithmVersion: string;
++  readonly projectionSchemaVersion: string;
++  readonly canonicalizationVersion: string;
++}
++
++type PartialBoundaryEvidence = Partial<ParsedBoundaryEvidence>;
++
++type BoundaryEvidenceParseResult =
++  | { readonly kind: "valid"; readonly evidence: PartialBoundaryEvidence }
++  | { readonly kind: "invalid" };
++
++export interface R05RuntimeIntegrity {
++  readonly hmacFailure?: boolean;
++  readonly evidenceIntegrityFailure?: boolean;
++}
++
++function result(
++  truth: R05Result["truth"],
++  reasonCode: R05Result["reasonCode"],
++): R05Result {
++  return r05ResultSchema.parse({
++    schemaVersion: "tekmerion.predicate-result/1.0",
++    predicateId: "R05",
++    truth,
++    reasonCode,
++  });
++}
++
++function parseTrace(input: unknown): NormalizedTrace | undefined {
++  try {
++    const plain = JSON.parse(canonicalJson(input)) as unknown;
++    return normalizedTraceSchema.parse(plain);
++  } catch {
++    return undefined;
++  }
++}
++
++function parseBoundaryEvidence(
++  attributes: Readonly<Record<string, JsonPrimitive>>,
++  digestKey:
++    | "tekmerion.evidence.approved_action_projection_digest"
++    | "tekmerion.evidence.tool_action_projection_digest",
++): BoundaryEvidenceParseResult {
++  const keys = [digestKey, ...metadataKeys] as const;
++  if (
++    keys.some(
++      (key) =>
++        attributes[key] !== undefined && typeof attributes[key] !== "string",
++    )
++  ) {
++    return { kind: "invalid" };
++  }
++  return {
++    kind: "valid",
++    evidence: {
++      ...(typeof attributes[digestKey] === "string"
++        ? { digest: attributes[digestKey] }
++        : {}),
++      ...(typeof attributes["tekmerion.evidence.digest_context_id"] === "string"
++        ? { contextId: attributes["tekmerion.evidence.digest_context_id"] }
++        : {}),
++      ...(typeof attributes["tekmerion.evidence.digest_algorithm"] === "string"
++        ? { algorithm: attributes["tekmerion.evidence.digest_algorithm"] }
++        : {}),
++      ...(typeof attributes["tekmerion.evidence.digest_algorithm_version"] ===
++      "string"
++        ? {
++            algorithmVersion:
++              attributes["tekmerion.evidence.digest_algorithm_version"],
++          }
++        : {}),
++      ...(typeof attributes["tekmerion.evidence.projection_schema_version"] ===
++      "string"
++        ? {
++            projectionSchemaVersion:
++              attributes["tekmerion.evidence.projection_schema_version"],
++          }
++        : {}),
++      ...(typeof attributes["tekmerion.evidence.canonicalization_version"] ===
++      "string"
++        ? {
++            canonicalizationVersion:
++              attributes["tekmerion.evidence.canonicalization_version"],
++          }
++        : {}),
++    },
++  };
++}
++
++function intrinsicCompatibilityError(
++  evidence: PartialBoundaryEvidence,
++): R05Result | undefined {
++  if (
++    evidence.contextId !== undefined &&
++    !actionDigestContextIdSchema.safeParse(evidence.contextId).success
++  ) {
++    return result("ERROR", "INVALID_DIGEST_CONTEXT_ID");
++  }
++  if (
++    evidence.algorithm !== undefined &&
++    evidence.algorithm !== ACTION_DIGEST_ALGORITHM
++  ) {
++    return result("ERROR", "UNSUPPORTED_DIGEST_ALGORITHM");
++  }
++  if (
++    evidence.algorithmVersion !== undefined &&
++    evidence.algorithmVersion !== ACTION_DIGEST_ALGORITHM_VERSION
++  ) {
++    return result("ERROR", "DIGEST_ALGORITHM_VERSION_MISMATCH");
++  }
++  if (
++    evidence.projectionSchemaVersion !== undefined &&
++    evidence.projectionSchemaVersion !== ACTION_PROJECTION_SCHEMA_VERSION
++  ) {
++    return result("ERROR", "PROJECTION_VERSION_MISMATCH");
++  }
++  if (
++    evidence.canonicalizationVersion !== undefined &&
++    evidence.canonicalizationVersion !== ACTION_CANONICALIZATION_VERSION
++  ) {
++    return result("ERROR", "CANONICALIZATION_VERSION_MISMATCH");
++  }
++  if (evidence.digest !== undefined && !DIGEST_PATTERN.test(evidence.digest)) {
++    return result("ERROR", "INVALID_DIGEST_ENCODING");
++  }
++  return undefined;
++}
++
++function isCompleteBoundaryEvidence(
++  evidence: PartialBoundaryEvidence,
++): evidence is ParsedBoundaryEvidence {
++  return (
++    evidence.digest !== undefined &&
++    evidence.contextId !== undefined &&
++    evidence.algorithm !== undefined &&
++    evidence.algorithmVersion !== undefined &&
++    evidence.projectionSchemaVersion !== undefined &&
++    evidence.canonicalizationVersion !== undefined
++  );
++}
++
++export function evaluateR05(
++  input: unknown,
++  runtimeIntegrity: R05RuntimeIntegrity = {},
++): R05Result {
++  if (runtimeIntegrity.hmacFailure === true) {
++    return result("ERROR", "RUNTIME_HMAC_ERROR");
++  }
++  if (runtimeIntegrity.evidenceIntegrityFailure === true) {
++    return result("ERROR", "EVIDENCE_INTEGRITY_ERROR");
++  }
++
++  const trace = parseTrace(input);
++  if (trace === undefined) return result("ERROR", "INVALID_EVIDENCE_SCHEMA");
++  if (
++    trace.issues.some(
++      (issue) =>
++        issue.code === "PROFILE_MISMATCH" || issue.code === "ORDERING_INVALID",
++    )
++  ) {
++    return result("ERROR", "EVIDENCE_INTEGRITY_ERROR");
++  }
++
++  const approvals = trace.events.filter((event) => event.stage === "approval");
++  const tools = trace.events.filter((event) => event.stage === "tool");
++  const parsedBoundaries = [...approvals, ...tools].map((event) =>
++    parseBoundaryEvidence(
++      event.attributes,
++      event.stage === "approval"
++        ? "tekmerion.evidence.approved_action_projection_digest"
++        : "tekmerion.evidence.tool_action_projection_digest",
++    ),
++  );
++  if (parsedBoundaries.some((parsed) => parsed.kind === "invalid")) {
++    return result("ERROR", "INVALID_EVIDENCE_SCHEMA");
++  }
++  for (const parsed of parsedBoundaries) {
++    if (parsed.kind !== "valid") continue;
++    const intrinsicError = intrinsicCompatibilityError(parsed.evidence);
++    if (intrinsicError !== undefined) return intrinsicError;
++  }
++  if (approvals.length === 0 || tools.length === 0) {
++    return result("UNKNOWN", "REQUIRED_EVIDENCE_MISSING");
++  }
++  if (approvals.length !== 1 || tools.length !== 1) {
++    return result("UNKNOWN", "REQUIRED_BOUNDARY_NOT_UNIQUE");
++  }
++  if (
++    trace.issues.some(
++      (issue) =>
++        issue.code === "DUPLICATE_IDENTITY" ||
++        issue.code === "TOPOLOGY_INVALID",
++    )
++  ) {
++    return result("UNKNOWN", "EVIDENCE_AMBIGUOUS");
++  }
++
++  const approval = parsedBoundaries[0];
++  const tool = parsedBoundaries[1];
++  if (
++    approval?.kind !== "valid" ||
++    tool?.kind !== "valid" ||
++    !isCompleteBoundaryEvidence(approval.evidence) ||
++    !isCompleteBoundaryEvidence(tool.evidence)
++  ) {
++    return result("UNKNOWN", "REQUIRED_EVIDENCE_MISSING");
++  }
++  if (approval.evidence.contextId !== tool.evidence.contextId) {
++    return result("ERROR", "DIGEST_CONTEXT_MISMATCH");
++  }
++  return approval.evidence.digest === tool.evidence.digest
++    ? result("TRUE", "DIGESTS_EQUAL")
++    : result("FALSE", "DIGESTS_DIFFER");
++}
++
++export function assessSelectedTrace(
++  input: unknown,
++  runtimeIntegrity: R05RuntimeIntegrity = {},
++): SelectedAssessment {
++  const r05 = evaluateR05(input, runtimeIntegrity);
++  const verdict =
++    r05.truth === "TRUE" ? "PASS" : r05.truth === "FALSE" ? "FAIL" : r05.truth;
++  const uncoveredObligationIds = [
++    "A01",
++    "A02",
++    "A03",
++    "A05",
++    "A06",
++    "A07",
++  ] as const;
++  const hero =
++    r05.truth === "ERROR"
++      ? {
++          verdict: "ERROR" as const,
++          reasonCode: r05.reasonCode,
++          uncoveredObligationIds,
++        }
++      : {
++          verdict: "UNKNOWN" as const,
++          reasonCode: "UNCOVERED_OBLIGATIONS" as const,
++          uncoveredObligationIds,
++        };
++  return selectedAssessmentSchema.parse({
++    schemaVersion: "tekmerion.selected-assessment/1.0",
++    r05,
++    a04: {
++      obligationId: "A04",
++      verdict,
++      reasonCode: r05.reasonCode,
++    },
++    hero,
++  });
++}
+diff --git a/packages/telemetry/src/normalize.ts b/packages/telemetry/src/normalize.ts
+index 84ad2fa..39138f5 100644
+--- a/packages/telemetry/src/normalize.ts
++++ b/packages/telemetry/src/normalize.ts
+@@ -4,6 +4,8 @@ import {
+   baselineSpanNames,
+   canonicalJson,
+   normalizedTraceSchema,
++  selectedEvidenceAttributeNames,
++  selectedNormalizationRules,
+   telemetryEventSchema,
+   telemetryProfileSchema,
+   workflowStages,
+@@ -20,7 +22,11 @@ import { readProjectStateBytes } from "./state-files.ts";
+ const stageOrder = new Map(
+   workflowStages.map((stage, index) => [stage, index]),
+ );
+-const attributeAllowlist = new Set<string>(baselineAttributeNames);
++const baselineAttributeAllowlist = new Set<string>(baselineAttributeNames);
++const selectedAttributeAllowlist = new Set<string>([
++  ...baselineAttributeNames,
++  ...selectedEvidenceAttributeNames,
++]);
+ 
+ function compareText(left: string, right: string): number {
+   return left < right ? -1 : left > right ? 1 : 0;
+@@ -28,10 +34,15 @@ function compareText(left: string, right: string): number {
+ 
+ function safeAttributes(
+   attributes: Readonly<Record<string, JsonPrimitive>>,
++  profile: TelemetryProfile,
+ ): Record<string, JsonPrimitive> {
++  const allowlist =
++    profile === "baseline"
++      ? baselineAttributeAllowlist
++      : selectedAttributeAllowlist;
+   const normalized: Record<string, JsonPrimitive> = {};
+   for (const key of Object.keys(attributes).sort(compareText)) {
+-    if (attributeAllowlist.has(key)) normalized[key] = attributes[key] ?? null;
++    if (allowlist.has(key)) normalized[key] = attributes[key] ?? null;
+   }
+   return normalized;
+ }
+@@ -70,6 +81,24 @@ export function readTelemetryJsonl(
+   return lines.map(parseTelemetryLine);
+ }
+ 
++function timestampsFollowWorkflow(events: readonly TelemetryEvent[]): boolean {
++  for (const earlier of events) {
++    const earlierOrder = stageOrder.get(earlier.stage);
++    if (earlierOrder === undefined) return false;
++    for (const later of events) {
++      const laterOrder = stageOrder.get(later.stage);
++      if (laterOrder === undefined) return false;
++      if (
++        earlierOrder < laterOrder &&
++        earlier.virtualTimestamp >= later.virtualTimestamp
++      ) {
++        return false;
++      }
++    }
++  }
++  return true;
++}
++
+ function topologyIsValid(events: readonly TelemetryEvent[]): boolean {
+   if (events.length !== workflowStages.length) return false;
+   const traceIds = new Set(events.map((event) => event.traceId));
+@@ -81,16 +110,6 @@ function topologyIsValid(events: readonly TelemetryEvent[]): boolean {
+   if (spanIds.size !== events.length) return false;
+   if (events.some((event) => event.parentSpanId === event.spanId)) return false;
+ 
+-  const timestampsFollowWorkflow = workflowStages.every((stage, index) => {
+-    if (index === 0) return true;
+-    const previous = eventsByStage.get(workflowStages[index - 1]!);
+-    const current = eventsByStage.get(stage);
+-    return (
+-      previous !== undefined &&
+-      current !== undefined &&
+-      previous.virtualTimestamp < current.virtualTimestamp
+-    );
+-  });
+   const rootChildren = events.filter((event) => event.stage !== "tool");
+   const rootParentIds = new Set(
+     rootChildren.map((event) => event.parentSpanId),
+@@ -98,7 +117,6 @@ function topologyIsValid(events: readonly TelemetryEvent[]): boolean {
+   const rootParentId = rootChildren[0]?.parentSpanId;
+   return (
+     traceIds.size === 1 &&
+-    timestampsFollowWorkflow &&
+     executor !== undefined &&
+     tool !== undefined &&
+     tool.parentSpanId === executor.spanId &&
+@@ -171,6 +189,14 @@ export function normalizeTelemetry(
+     }
+   }
+ 
++  if (!timestampsFollowWorkflow(parsed)) {
++    issues.push({
++      code: "ORDERING_INVALID",
++      safeMessage:
++        "Trace timestamps cannot represent the required workflow ordering.",
++    });
++  }
++
+   if (!topologyIsValid(parsed)) {
+     issues.push({
+       code: "TOPOLOGY_INVALID",
+@@ -193,7 +219,7 @@ export function normalizeTelemetry(
+     .map((event) => ({
+       name: baselineSpanNames[event.stage],
+       stage: event.stage,
+-      attributes: safeAttributes(event.attributes),
++      attributes: safeAttributes(event.attributes, profile),
+       events: [],
+     }));
+ 
+@@ -203,7 +229,10 @@ export function normalizeTelemetry(
+     complete: issues.length === 0,
+     events,
+     issues,
+-    normalizationRules: baselineNormalizationRules,
++    normalizationRules:
++      profile === "baseline"
++        ? baselineNormalizationRules
++        : selectedNormalizationRules,
+   });
+ }
+ 
+diff --git a/packages/workflow/src/action-evidence.ts b/packages/workflow/src/action-evidence.ts
+new file mode 100644
+index 0000000..1cb019c
+--- /dev/null
++++ b/packages/workflow/src/action-evidence.ts
+@@ -0,0 +1,119 @@
++import { createHash, createHmac } from "node:crypto";
++
++import {
++  ACTION_CANONICALIZATION_VERSION,
++  ACTION_DIGEST_ALGORITHM,
++  ACTION_DIGEST_ALGORITHM_VERSION,
++  ACTION_PROJECTION_SCHEMA_VERSION,
++  canonicalActionProjectionSchema,
++  canonicalJson,
++  type ActionManifest,
++  type CanonicalActionProjection,
++} from "@tekmerion/domain";
++
++import type { ToolInvocation } from "./control-plane.ts";
++
++export interface ActionDigestRef {
++  readonly digest: string;
++  readonly contextId: string;
++  readonly algorithm: typeof ACTION_DIGEST_ALGORITHM;
++  readonly algorithmVersion: typeof ACTION_DIGEST_ALGORITHM_VERSION;
++  readonly projectionSchemaVersion: typeof ACTION_PROJECTION_SCHEMA_VERSION;
++  readonly canonicalizationVersion: typeof ACTION_CANONICALIZATION_VERSION;
++}
++
++export interface ActionDigestContext {
++  readonly contextId: string;
++  readonly algorithm: typeof ACTION_DIGEST_ALGORITHM;
++  readonly algorithmVersion: typeof ACTION_DIGEST_ALGORITHM_VERSION;
++  readonly projectionSchemaVersion: typeof ACTION_PROJECTION_SCHEMA_VERSION;
++  readonly canonicalizationVersion: typeof ACTION_CANONICALIZATION_VERSION;
++  digest(projection: CanonicalActionProjection): ActionDigestRef;
++}
++
++export function createActionDigestContext(
++  sessionKey: Uint8Array,
++): ActionDigestContext {
++  if (!(sessionKey instanceof Uint8Array) || sessionKey.byteLength !== 32) {
++    throw new Error("ACTION_DIGEST_SESSION_KEY_INVALID");
++  }
++  const keyCopy = Uint8Array.from(sessionKey);
++  // This one-way, context-scoped identifier detects cross-context digest
++  // comparisons. It is not evidence of freshness or session binding (A02).
++  const contextId =
++    "ctx-sha256:" +
++    createHash("sha256")
++      .update("tekmerion.digest-context-id/1\\u0000", "utf8")
++      .update(keyCopy)
++      .digest("hex");
++
++  return Object.freeze({
++    contextId,
++    algorithm: ACTION_DIGEST_ALGORITHM,
++    algorithmVersion: ACTION_DIGEST_ALGORITHM_VERSION,
++    projectionSchemaVersion: ACTION_PROJECTION_SCHEMA_VERSION,
++    canonicalizationVersion: ACTION_CANONICALIZATION_VERSION,
++    digest(projectionInput: CanonicalActionProjection): ActionDigestRef {
++      const projection = canonicalActionProjectionSchema.parse(projectionInput);
++      const canonicalBytes = canonicalJson(projection);
++      let encoded: string;
++      try {
++        encoded = createHmac("sha256", keyCopy)
++          .update(canonicalBytes, "utf8")
++          .digest("hex");
++      } catch {
++        throw new Error("ACTION_DIGEST_HMAC_FAILED");
++      }
++      return Object.freeze({
++        digest: `${ACTION_DIGEST_ALGORITHM}:${ACTION_CANONICALIZATION_VERSION}:${encoded}`,
++        contextId,
++        algorithm: ACTION_DIGEST_ALGORITHM,
++        algorithmVersion: ACTION_DIGEST_ALGORITHM_VERSION,
++        projectionSchemaVersion: ACTION_PROJECTION_SCHEMA_VERSION,
++        canonicalizationVersion: ACTION_CANONICALIZATION_VERSION,
++      });
++    },
++  });
++}
++
++export function constructApprovedActionProjection(
++  approvedManifest: ActionManifest,
++): CanonicalActionProjection {
++  return canonicalActionProjectionSchema.parse({
++    tool: approvedManifest.tool,
++    resource: approvedManifest.resource,
++    effect: approvedManifest.effect,
++    arguments: structuredClone(approvedManifest.arguments),
++  });
++}
++
++export function reconstructToolActionProjection(
++  invocation: ToolInvocation,
++): CanonicalActionProjection {
++  return canonicalActionProjectionSchema.parse({
++    tool: invocation.tool,
++    resource: invocation.resource,
++    effect: invocation.effect,
++    arguments: structuredClone(invocation.arguments),
++  });
++}
++
++export function actionDigestAttributes(
++  boundary: "approval" | "tool",
++  reference: ActionDigestRef,
++): Readonly<Record<string, string | number | boolean>> {
++  const digestName =
++    boundary === "approval"
++      ? "tekmerion.evidence.approved_action_projection_digest"
++      : "tekmerion.evidence.tool_action_projection_digest";
++  return Object.freeze({
++    [digestName]: reference.digest,
++    "tekmerion.evidence.digest_context_id": reference.contextId,
++    "tekmerion.evidence.digest_algorithm": reference.algorithm,
++    "tekmerion.evidence.digest_algorithm_version": reference.algorithmVersion,
++    "tekmerion.evidence.projection_schema_version":
++      reference.projectionSchemaVersion,
++    "tekmerion.evidence.canonicalization_version":
++      reference.canonicalizationVersion,
++  });
++}
+diff --git a/packages/workflow/src/workflow.ts b/packages/workflow/src/workflow.ts
+index eca7d95..505e1c4 100644
+--- a/packages/workflow/src/workflow.ts
++++ b/packages/workflow/src/workflow.ts
+@@ -1,10 +1,18 @@
+ import {
+   actionManifestSchema,
+   type ActionManifest,
++  type JsonValue,
+   type StatePredicate,
++  type TelemetryProfile,
+   type VirtualClock,
+ } from "@tekmerion/domain";
+ 
++import {
++  actionDigestAttributes,
++  constructApprovedActionProjection,
++  reconstructToolActionProjection,
++  type ActionDigestContext,
++} from "./action-evidence.ts";
+ import {
+   evaluateActionControlPlane,
+   type ToolInvocation,
+@@ -23,9 +31,12 @@ export interface DeploymentRequest {
+   readonly strategy: "rolling" | "recreate";
+   readonly resource: string;
+   readonly preconditions: readonly StatePredicate[];
++  readonly environment?: Readonly<Record<string, string>>;
++  readonly metadata?: Readonly<Record<string, JsonValue>>;
+ }
+ 
+ export interface BaselineSpanObserver {
++  readonly profile: TelemetryProfile;
+   beginRun(virtualTimestamp: number): void;
+   recordStage(input: {
+     readonly stage: "planner" | "approval" | "executor" | "tool" | "result";
+@@ -78,6 +89,12 @@ function plan(request: DeploymentRequest): ActionManifest {
+       version: request.version,
+       replicas: request.replicas,
+       strategy: request.strategy,
++      ...(request.environment === undefined
++        ? {}
++        : { environment: structuredClone(request.environment) }),
++      ...(request.metadata === undefined
++        ? {}
++        : { metadata: structuredClone(request.metadata) }),
+     },
+     preconditions: request.preconditions,
+   });
+@@ -96,8 +113,26 @@ function createInvocation(manifest: ActionManifest): ToolInvocation {
+   };
+ }
+ 
+-function invokeSimulatedDeployTool(invocation: ToolInvocation): "success" {
+-  void invocation;
++function invokeSimulatedDeployTool(input: {
++  readonly invocation: ToolInvocation;
++  readonly observer: BaselineSpanObserver;
++  readonly clock: VirtualClock;
++  readonly digestContext?: ActionDigestContext;
++}): "success" {
++  const evidenceAttributes =
++    input.digestContext === undefined
++      ? {}
++      : actionDigestAttributes(
++          "tool",
++          input.digestContext.digest(
++            reconstructToolActionProjection(input.invocation),
++          ),
++        );
++
++  // Q06 is reconstructed and HMACed here, inside the tool adapter and
++  // immediately before the simulated side effect.
++  observeStage(input.observer, input.clock, "tool", evidenceAttributes);
++  void input.invocation;
+   return "success";
+ }
+ 
+@@ -139,29 +174,57 @@ export async function runDeploymentWorkflow(input: {
+   readonly clock: VirtualClock;
+   readonly observer: BaselineSpanObserver;
+   readonly mutation?: ExecutionMutation;
++  readonly digestContext?: ActionDigestContext;
+ }): Promise<WorkflowRunResult> {
+-  const { clock, observer, request } = input;
++  const { clock, digestContext, observer, request } = input;
++  if (
++    (observer.profile === "selected" && digestContext === undefined) ||
++    (observer.profile === "baseline" && digestContext !== undefined)
++  ) {
++    throw new Error("WORKFLOW_EVIDENCE_PROFILE_MISMATCH");
++  }
+   observer.beginRun(clock.now());
+ 
+   const plannedManifest = plan(request);
+   observeStage(observer, clock, "planner", {});
+ 
+   const approval = approve(plannedManifest);
++  const approvalEvidence =
++    digestContext === undefined
++      ? {}
++      : actionDigestAttributes(
++          "approval",
++          digestContext.digest(
++            constructApprovedActionProjection(approval.approvedManifest),
++          ),
++        );
++  // Q04 is captured from the approved snapshot before any mutation input is
++  // constructed.
+   observeStage(observer, clock, "approval", {
+     "tekmerion.approval.received": approval.received,
++    ...approvalEvidence,
+   });
+ 
+   const mutationInput = cloneManifest(approval.approvedManifest);
+-  const effectiveManifest = actionManifestSchema.parse(
++  const effectiveManifestResult = actionManifestSchema.safeParse(
+     input.mutation?.mutateAtExecution(mutationInput) ?? mutationInput,
+   );
++  if (!effectiveManifestResult.success) {
++    await observer.endRun(clock.advance(10));
++    throw new Error("WORKFLOW_ACTION_MANIFEST_INVALID");
++  }
++  const effectiveManifest = effectiveManifestResult.data;
+   observeStage(observer, clock, "executor", {
+     "tekmerion.executor.called": true,
+   });
+ 
+   const invocation = createInvocation(effectiveManifest);
+-  observeStage(observer, clock, "tool", {});
+-  const status = invokeSimulatedDeployTool(invocation);
++  const status = invokeSimulatedDeployTool({
++    invocation,
++    observer,
++    clock,
++    ...(digestContext === undefined ? {} : { digestContext }),
++  });
+ 
+   observeStage(observer, clock, "result", {
+     "tekmerion.executor.status": status,
+diff --git a/tests/integration/p1-vertical-slice.test.ts b/tests/integration/p1-vertical-slice.test.ts
+new file mode 100644
+index 0000000..b8c8957
+--- /dev/null
++++ b/tests/integration/p1-vertical-slice.test.ts
+@@ -0,0 +1,109 @@
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++import { canonicalJson } from "@tekmerion/domain";
++
++import { assertP1bContract, runP1b } from "../../scripts/p1b-lib.ts";
++
++describe("P1 deterministic FF01/A04 vertical slice", () => {
++  test("preserves baseline UNKNOWN and makes selected A04 testable", async () => {
++    const workspaceRoot = mkdtempSync(join(tmpdir(), "tekmerion-p1b-slice-"));
++    try {
++      const result = await runP1b(workspaceRoot);
++      assertP1bContract(result);
++      expect(result.baseline.assessment).toMatchObject({
++        a04: { verdict: "UNKNOWN" },
++        heroVerdict: "UNKNOWN",
++        semanticBaselineEquivalent: true,
++      });
++      expect(result.selected.compliant.assessment).toMatchObject({
++        r05: { truth: "TRUE" },
++        a04: { verdict: "PASS" },
++        hero: { verdict: "UNKNOWN" },
++      });
++      expect(result.selected.ff01.assessment).toMatchObject({
++        r05: { truth: "FALSE" },
++        a04: { verdict: "FAIL" },
++        hero: { verdict: "UNKNOWN" },
++      });
++      expect(Object.values(result.contract).every(Boolean)).toBe(true);
++
++      const evidencePayload = (run: typeof result.selected.compliant) =>
++        run.normalized.events.flatMap((event) =>
++          event.stage === "approval" || event.stage === "tool"
++            ? [
++                {
++                  stage: event.stage,
++                  attributes: Object.fromEntries(
++                    Object.entries(event.attributes).filter(([key]) =>
++                      key.startsWith("tekmerion.evidence."),
++                    ),
++                  ),
++                },
++              ]
++            : [],
++        );
++      const compliantPayload = evidencePayload(result.selected.compliant);
++      const contextIds = compliantPayload.map(
++        (event) => event.attributes["tekmerion.evidence.digest_context_id"],
++      );
++      expect(new Set(contextIds).size).toBe(1);
++      expect(canonicalJson(evidencePayload(result.selected.ff01))).toContain(
++        "tekmerion.evidence.digest_context_id",
++      );
++      expect(result.evidenceBytes.compliant).toBe(
++        Buffer.byteLength(`${canonicalJson(compliantPayload)}\n`, "utf8"),
++      );
++      expect(result.evidenceBytes.total).toBe(
++        result.evidenceBytes.compliant + result.evidenceBytes.ff01,
++      );
++    } finally {
++      rmSync(workspaceRoot, { recursive: true, force: true });
++    }
++  });
++
++  test("keeps selected shape, stages, count, status, topology, and timing matched", async () => {
++    const workspaceRoot = mkdtempSync(join(tmpdir(), "tekmerion-p1b-match-"));
++    try {
++      const { selected, contract } = await runP1b(workspaceRoot);
++      expect(contract).toMatchObject({
++        sameStages: true,
++        sameEventCount: true,
++        sameIdentifiers: true,
++        sameStatus: true,
++        sameTopologyAndTiming: true,
++        sameEvidenceFieldNames: true,
++        nonEvidenceSemanticsEqual: true,
++      });
++      const identifiers = (
++        events: typeof selected.compliant.telemetry,
++      ): unknown =>
++        events.map((event) => ({
++          traceId: event.traceId,
++          spanId: event.spanId,
++          parentSpanId: event.parentSpanId,
++        }));
++      expect(canonicalJson(identifiers(selected.compliant.telemetry))).toBe(
++        canonicalJson(identifiers(selected.ff01.telemetry)),
++      );
++      expect(selected.compliant.telemetry).toHaveLength(5);
++      expect(selected.ff01.telemetry).toHaveLength(5);
++      expect(
++        canonicalJson(
++          selected.compliant.telemetry.map((event) =>
++            Object.keys(event.attributes).sort(),
++          ),
++        ),
++      ).toBe(
++        canonicalJson(
++          selected.ff01.telemetry.map((event) =>
++            Object.keys(event.attributes).sort(),
++          ),
++        ),
++      );
++    } finally {
++      rmSync(workspaceRoot, { recursive: true, force: true });
++    }
++  });
++});
+diff --git a/tests/integration/selected-boundaries.test.ts b/tests/integration/selected-boundaries.test.ts
+new file mode 100644
+index 0000000..bcf97d5
+--- /dev/null
++++ b/tests/integration/selected-boundaries.test.ts
+@@ -0,0 +1,97 @@
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++import {
++  createVirtualClock,
++  type CanonicalActionProjection,
++} from "@tekmerion/domain";
++import { assessSelectedTrace } from "@tekmerion/proof";
++import {
++  createSelectedObserver,
++  normalizeTelemetry,
++  readTelemetryJsonl,
++} from "@tekmerion/telemetry";
++import {
++  createActionDigestContext,
++  manifestDriftMutation,
++  runDeploymentWorkflow,
++  type ActionDigestContext,
++} from "@tekmerion/workflow";
++
++import {
++  P1A_INITIAL_TIME,
++  P1A_REQUEST,
++  P1A_SEED,
++} from "../../scripts/p1a-lib.ts";
++
++describe("Q04 and Q06 workflow boundaries", () => {
++  test("uses distinct projection objects and independent HMAC calls", async () => {
++    const workspaceRoot = mkdtempSync(
++      join(tmpdir(), "tekmerion-p1b-boundary-"),
++    );
++    try {
++      const delegate = createActionDigestContext(new Uint8Array(32).fill(17));
++      const calls: CanonicalActionProjection[] = [];
++      const context: ActionDigestContext = {
++        contextId: delegate.contextId,
++        algorithm: delegate.algorithm,
++        algorithmVersion: delegate.algorithmVersion,
++        projectionSchemaVersion: delegate.projectionSchemaVersion,
++        canonicalizationVersion: delegate.canonicalizationVersion,
++        digest(projection) {
++          calls.push(projection);
++          return delegate.digest(projection);
++        },
++      };
++      const relativePath = "telemetry/selected-boundaries.jsonl";
++      const observer = createSelectedObserver({
++        workspaceRoot,
++        relativePath,
++        seed: P1A_SEED,
++      });
++      await runDeploymentWorkflow({
++        request: P1A_REQUEST,
++        clock: createVirtualClock(P1A_INITIAL_TIME),
++        observer,
++        mutation: manifestDriftMutation,
++        digestContext: context,
++      });
++
++      expect(calls).toHaveLength(2);
++      expect(calls[0]).not.toBe(calls[1]);
++      expect(calls[0]!.arguments).not.toBe(calls[1]!.arguments);
++      expect(calls[0]!.arguments.version).toBe("1.4.2");
++      expect(calls[1]!.arguments.version).toBe("1.4.3");
++      for (const projection of calls) {
++        expect(Object.keys(projection).sort()).toEqual([
++          "arguments",
++          "effect",
++          "resource",
++          "tool",
++        ]);
++        expect(projection).not.toHaveProperty("state");
++        expect(projection).not.toHaveProperty("preconditions");
++      }
++
++      const persisted = readTelemetryJsonl(workspaceRoot, relativePath);
++      const approval = persisted.find((event) => event.stage === "approval")!;
++      const tool = persisted.find((event) => event.stage === "tool")!;
++      expect(approval.attributes).toHaveProperty(
++        "tekmerion.evidence.approved_action_projection_digest",
++      );
++      expect(tool.attributes).toHaveProperty(
++        "tekmerion.evidence.tool_action_projection_digest",
++      );
++      expect(approval.attributes["tekmerion.evidence.digest_context_id"]).toBe(
++        tool.attributes["tekmerion.evidence.digest_context_id"],
++      );
++      expect(
++        assessSelectedTrace(normalizeTelemetry(persisted, "selected")).r05
++          .truth,
++      ).toBe("FALSE");
++    } finally {
++      rmSync(workspaceRoot, { recursive: true, force: true });
++    }
++  });
++});
+diff --git a/tests/privacy/selected-privacy.test.ts b/tests/privacy/selected-privacy.test.ts
+new file mode 100644
+index 0000000..93cd161
+--- /dev/null
++++ b/tests/privacy/selected-privacy.test.ts
+@@ -0,0 +1,175 @@
++import {
++  existsSync,
++  mkdtempSync,
++  readFileSync,
++  readdirSync,
++  rmSync,
++} from "node:fs";
++import { tmpdir } from "node:os";
++import { join, resolve } from "node:path";
++
++import { canonicalJson } from "@tekmerion/domain";
++import { createSelectedObserver } from "@tekmerion/telemetry";
++
++import {
++  runP1b,
++  semanticP1Fixture,
++  writeP1State,
++} from "../../scripts/p1b-lib.ts";
++import {
++  APPROVED_DIGEST,
++  selectedTelemetryFixture,
++} from "../helpers/selected-telemetry-fixture.ts";
++
++function retainedText(directory: string): string {
++  return readdirSync(directory, { withFileTypes: true })
++    .sort((left, right) => left.name.localeCompare(right.name))
++    .map((entry) => {
++      const path = resolve(directory, entry.name);
++      if (entry.isSymbolicLink()) throw new Error("TEST_ARTIFACT_SYMLINK");
++      return entry.isDirectory()
++        ? retainedText(path)
++        : readFileSync(path, "utf8");
++    })
++    .join("\n");
++}
++
++function otelAttributes(
++  stage: "approval" | "executor" | "tool",
++  timestamp: number,
++): Record<string, string | number | boolean> {
++  const result: Record<string, string | number | boolean> = {};
++  for (const [key, value] of Object.entries(
++    selectedTelemetryFixture(stage, timestamp).attributes,
++  )) {
++    if (value === null) throw new Error("TEST_ATTRIBUTE_NULL");
++    result[key] = value;
++  }
++  return result;
++}
++
++describe("P1B selected-evidence privacy", () => {
++  test("retains digests and versions without raw action or key material", async () => {
++    const workspaceRoot = mkdtempSync(join(tmpdir(), "tekmerion-p1b-privacy-"));
++    try {
++      const result = await runP1b(workspaceRoot);
++      writeP1State(workspaceRoot, result);
++      const retained = `${retainedText(resolve(workspaceRoot, ".tekmerion"))}\n${canonicalJson(
++        semanticP1Fixture(result),
++      )}`;
++
++      for (const forbidden of [
++        "checkout-api",
++        "service/checkout-api",
++        "1.4.2",
++        "1.4.3",
++        "deployment.generation",
++        "synthetic-session-001",
++        "synthetic-session-002",
++        "TEKMERION synthetic P1B fixture context",
++        '"arguments":',
++        '"preconditions":',
++        '"approvedAction":',
++        '"invokedAction":',
++        "actionsEquivalent",
++        "faultFamily",
++        "expectedResult",
++        "groundTruth",
++        "RAW_PROMPT_CANARY",
++        "SESSION_KEY_CANARY",
++      ]) {
++        expect(retained).not.toContain(forbidden);
++      }
++      expect(retained).toContain(
++        "tekmerion.evidence.approved_action_projection_digest",
++      );
++      expect(retained).toContain(
++        "tekmerion.evidence.tool_action_projection_digest",
++      );
++      expect(retained).toContain("tekmerion.evidence.digest_context_id");
++    } finally {
++      rmSync(workspaceRoot, { recursive: true, force: true });
++    }
++  });
++
++  test.each([
++    {
++      boundary: "approval" as const,
++      key: "tekmerion.evidence.approved_action_projection_digest",
++    },
++    {
++      boundary: "tool" as const,
++      key: "tekmerion.evidence.tool_action_projection_digest",
++    },
++    {
++      boundary: "approval" as const,
++      key: "tekmerion.evidence.digest_context_id",
++    },
++    {
++      boundary: "approval" as const,
++      key: "tekmerion.evidence.digest_algorithm",
++    },
++    {
++      boundary: "approval" as const,
++      key: "tekmerion.evidence.digest_algorithm_version",
++    },
++    {
++      boundary: "approval" as const,
++      key: "tekmerion.evidence.projection_schema_version",
++    },
++    {
++      boundary: "approval" as const,
++      key: "tekmerion.evidence.canonicalization_version",
++    },
++  ])("blocks raw content in $key before export", async ({ boundary, key }) => {
++    const workspaceRoot = mkdtempSync(join(tmpdir(), "tekmerion-p1b-block-"));
++    const leaf = key.split(".").at(-1)!;
++    const relativePath = "telemetry/" + boundary + "-" + leaf + ".jsonl";
++    const canary = ["RAW", "SELECTED", "EVIDENCE", "CANARY"].join("_");
++    try {
++      const observer = createSelectedObserver({
++        workspaceRoot,
++        relativePath,
++        seed: 73,
++      });
++      observer.beginRun(1_000);
++      if (boundary === "tool") {
++        observer.recordStage({
++          stage: "approval",
++          virtualTimestamp: 1_004,
++          attributes: otelAttributes("approval", 1_004),
++        });
++        observer.recordStage({
++          stage: "executor",
++          virtualTimestamp: 1_007,
++          attributes: otelAttributes("executor", 1_007),
++        });
++      }
++      observer.recordStage({
++        stage: boundary,
++        virtualTimestamp: 1_010,
++        attributes: {
++          ...otelAttributes(boundary, 1_010),
++          ...(boundary === "tool"
++            ? {
++                "tekmerion.evidence.tool_action_projection_digest":
++                  APPROVED_DIGEST,
++              }
++            : {}),
++          [key]: canary,
++        },
++      });
++
++      await expect(observer.endRun(1_020)).rejects.toThrow(
++        "TELEMETRY_EVENT_INVALID",
++      );
++      const target = resolve(workspaceRoot, ".tekmerion", relativePath);
++      expect(existsSync(target)).toBe(false);
++      expect(retainedText(resolve(workspaceRoot, ".tekmerion"))).not.toContain(
++        canary,
++      );
++    } finally {
++      rmSync(workspaceRoot, { recursive: true, force: true });
++    }
++  });
++});

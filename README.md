@@ -133,8 +133,6 @@ Existing-evidence control: ALREADY TESTABLE
 
 The tracked report contains only neutral pair ordinals and public baseline status. Detailed scenario identity and independently computed truth remain in ignored `.tekmerion/control/` state and never reach normalization or proof assessment.
 
-## Health shell
-
 ## Use the P3B reviewed claim compiler
 
 The recorded compiler path is deterministic, local, and needs no `OPENAI_API_KEY`:
@@ -158,13 +156,25 @@ npm run compiler:promote-reviewed
 
 The promotion command is not part of judge replay, and a clean checkout does not need the ignored source quarantine. Live mode remains a separate human-authorized development path and is never invoked by replay.
 
-The architecture-required web package currently exposes only a health shell. It is not the judge experience or full product UI.
+## Run the no-key judge replay
 
 ```bash
 npm run judge
 ```
 
-The command performs a production build first, then the server binds to 127.0.0.1:3000; Next.js telemetry is disabled. Open `http://127.0.0.1:3000/` or request `http://127.0.0.1:3000/api/health`, then stop the server with Ctrl+C.
+Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/), then stop the server with Ctrl+C. The command validates committed fixtures and builds first, removes `OPENAI_API_KEY` from the server environment, and binds only to `127.0.0.1`. It makes no model or external network request.
+
+For a non-interactive end-to-end check:
+
+```bash
+env -u OPENAI_API_KEY npm run judge:check
+```
+
+The page shows the bounded claim, matched baseline blindness, reviewed GPT-5.6 artifact, exact historical human-reviewed Codex patch for A04, deterministic verdicts, 12-pair synthesis catalog, assumptions, and limits. The patch is checksum-verified replay evidence and is never applied.
+
+The outcomes are baseline A04 `UNKNOWN`, selected compliant A04 `PASS`, selected FF01 A04 `FAIL`, and full hero `UNKNOWN`. The replay does not claim a selected A01-A07 surface, held-out validation, full-hero minimality, ablation, an `EvidencePackage`, or `TESTABLE UNDER STATED ASSUMPTIONS` for the hero.
+
+See `hackathon/JUDGE_GUIDE.md` and `hackathon/DEMO_SCRIPT.md`.
 
 ## Baseline and selected evidence boundaries
 
@@ -198,7 +208,7 @@ P2 performs ephemeral approval/tool boundary digests only to audit context fresh
 All direct dependency versions are exact. Purposes, licenses, alternatives, install effects, excluded packages, and the current production-audit exception are recorded in `docs/DEPENDENCIES.md`.
 The moderate transitive PostCSS advisory remains accepted temporarily through the P2 K2 candidate, with no high or critical production advisory present. The `@emnapi/runtime@1.11.2` optional-tree extraneous report reproduces after clean `npm ci` and remains documented rather than hidden by an unsafe override.
 
-Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. GPT-5.6 integration is future work; no live or recorded model artifact exists in P1 or P2.
+Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. The judge labels the P3B GPT-5.6 artifact as recorded/reviewed and the historical P1 patch as Codex-materialized/human-reviewed; deterministic code alone emits verdicts.
 
 Product research and concept development predated implementation. Implementation began only after the governing specification was frozen and corrected.
 

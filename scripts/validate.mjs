@@ -9,6 +9,7 @@ const commands = [
   ["compiler:validate", 0],
   ["compiler:recorded", 0],
   ["compiler:index", 0],
+  ["judge:fixtures", 0],
   ["test:compiler", 0],
   ["test:unit", 0],
   ["test:verdict-semantics", 0],
