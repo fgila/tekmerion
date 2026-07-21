@@ -6,18 +6,26 @@ import { validateJudgeFixtures } from "./judge-lib.ts";
 const port = 31_27;
 const baseUrl = "http://127.0.0.1:" + String(port);
 const requiredText = [
-  "LOCAL REPLAY · NO KEY",
+  "LOCAL REPLAY",
+  "Can your system prove it executed what a human approved?",
+  "This demo fully validates action equivalence:",
+  "Run two worlds",
+  "Inspect current logs",
+  "Compile missing evidence",
+  "Review the Codex patch",
+  "Re-run verification",
+  "HUMAN APPROVED",
+  "version 1.4.2",
+  "version 1.4.3",
+  "CURRENT LOGS CANNOT TELL",
+  "GPT-5.6 proposes the evidence. It does not issue the verdict.",
+  "EXECUTION MATCHES APPROVAL",
+  "EXECUTION DIFFERS FROM APPROVAL",
+  "EVIDENCE COULD NOT BE EVALUATED",
+  "NOT FULLY VALIDATED IN THIS MVP",
   "UNTESTABLE WITH CURRENT EVIDENCE",
-  "recorded-reviewed · human-reviewed",
-  "Codex-materialized · human-reviewed",
-  "SELECTED / COMPLIANT / A04",
-  "SELECTED / FF01 / A04",
-  "HERO / A01–A07",
-  ">PASS<",
-  ">FAIL<",
-  ">UNKNOWN<",
-  "12 / 12 UNKNOWN",
-  "The full hero guarantee is not.",
+  "recorded-reviewed",
+  "Codex-materialized",
 ] as const;
 
 function stop(child: ChildProcess): void {
@@ -80,6 +88,11 @@ try {
     if (!html.includes(expected)) {
       throw new Error("JUDGE_RENDERED_STATUS_MISSING:" + expected);
     }
+  }
+  const renderedStepCount =
+    html.match(/aria-controls="demo-panel-/gu)?.length ?? 0;
+  if (renderedStepCount !== 5) {
+    throw new Error("JUDGE_GUIDED_STEP_COUNT_INVALID");
   }
   const health = await fetch(baseUrl + "/api/health");
   if (!health.ok) throw new Error("JUDGE_HEALTH_ROUTE_FAILED");

@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TEKMERION — No-key judge replay",
+  title: "TEKMERION - Guided approval-bound demo",
   description:
-    "A bounded replay of proof-surface compilation and deterministic A04 verification.",
+    "A five-step no-key demonstration of evidence compilation and deterministic action-equivalence verification.",
 };
 
 export default function RootLayout({
