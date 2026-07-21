@@ -43,9 +43,58 @@ export interface ResponsesParseClient {
   readonly responses: {
     parse(
       request: unknown,
-      options?: { readonly signal?: AbortSignal },
+      options?: {
+        readonly signal?: AbortSignal;
+        readonly timeout?: number;
+        readonly maxRetries?: number;
+      },
     ): Promise<ResponsesParseResult>;
   };
+}
+
+export const OPENAI_SDK_MAX_RETRIES = 0 as const;
+
+export interface OpenAIClientConfiguration {
+  readonly apiKey: string;
+  readonly timeout: typeof REQUEST_TIMEOUT_MILLISECONDS;
+  readonly maxRetries: typeof OPENAI_SDK_MAX_RETRIES;
+}
+
+export type LiveCompilerAttempt = 1 | 2;
+
+export type LiveCompilerLifecycleEvent =
+  | {
+      readonly phase: "start";
+      readonly model: typeof OPENAI_MODEL;
+      readonly attempt: LiveCompilerAttempt;
+      readonly timeoutMs: typeof REQUEST_TIMEOUT_MILLISECONDS;
+      readonly inputManifestDigest: string;
+    }
+  | {
+      readonly phase: "response";
+      readonly attempt: LiveCompilerAttempt;
+      readonly elapsedMs: number;
+      readonly requestId: string;
+      readonly returnedModel: string;
+    }
+  | {
+      readonly phase: "error";
+      readonly attempt: LiveCompilerAttempt;
+      readonly elapsedMs: number;
+      readonly errorClass: string;
+      readonly status?: number;
+      readonly code?: string;
+      readonly requestId?: string;
+    };
+
+export interface OpenAIResponsesTransportOptions {
+  readonly client?: ResponsesParseClient;
+  readonly clientFactory?: (
+    configuration: OpenAIClientConfiguration,
+  ) => ResponsesParseClient;
+  readonly signal?: AbortSignal;
+  readonly lifecycleReporter?: (event: LiveCompilerLifecycleEvent) => void;
+  readonly clock?: () => number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -84,15 +133,37 @@ function apiErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
-function mapOpenAIError(error: unknown): CompilerError {
+function sanitizedLifecycleIdentifier(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length === 0) return undefined;
+  const redacted = redactSensitiveText(value);
+  if (redacted.includes("[REDACTED]")) return "redacted";
+  const sanitized = redacted.replace(/[^A-Za-z0-9._:-]/gu, "_").slice(0, 160);
+  return sanitized.length === 0 ? undefined : sanitized;
+}
+
+function requestId(error: unknown): string | undefined {
+  if (!isRecord(error)) return undefined;
+  return sanitizedLifecycleIdentifier(error.request_id ?? error.requestID);
+}
+
+function mapOpenAIError(
+  error: unknown,
+  state: { readonly interrupted: boolean; readonly timedOut: boolean },
+): CompilerError {
   if (error instanceof CompilerError) return error;
   const status = numericStatus(error);
   const code = apiErrorCode(error);
-  const message =
-    error instanceof Error
-      ? redactSensitiveText(error.message)
-      : "OpenAI request failed.";
+  if (state.interrupted) {
+    return new CompilerError({
+      code: "OPENAI_REQUEST_INTERRUPTED",
+      message: "The live compiler request was interrupted.",
+      recoveryAction:
+        "No candidate was written; start a new human-authorized call if needed.",
+      cause: error,
+    });
+  }
   if (
+    state.timedOut ||
     (error instanceof Error && error.name === "AbortError") ||
     code === "request_timeout"
   ) {
@@ -131,7 +202,7 @@ function mapOpenAIError(error: unknown): CompilerError {
   }
   return new CompilerError({
     code: "OPENAI_REQUEST_FAILED",
-    message: `OpenAI request failed: ${message}`,
+    message: "OpenAI request failed before a candidate was accepted.",
     recoveryAction: "Use offline validation and inspect the sanitized error.",
     cause: error,
   });
@@ -140,8 +211,14 @@ function mapOpenAIError(error: unknown): CompilerError {
 export class OpenAIResponsesTransport implements CompilerTransport {
   readonly mode = "live-candidate" as const;
   readonly #client: ResponsesParseClient;
+  readonly #signal: AbortSignal | undefined;
+  readonly #lifecycleReporter: (event: LiveCompilerLifecycleEvent) => void;
+  readonly #clock: () => number;
 
-  constructor(input: { readonly client?: ResponsesParseClient } = {}) {
+  constructor(input: OpenAIResponsesTransportOptions = {}) {
+    this.#signal = input.signal;
+    this.#lifecycleReporter = input.lifecycleReporter ?? (() => undefined);
+    this.#clock = input.clock ?? Date.now;
     if (input.client !== undefined) {
       this.#client = input.client;
       return;
@@ -155,24 +232,48 @@ export class OpenAIResponsesTransport implements CompilerTransport {
           "Source the protected external environment file manually before live mode.",
       });
     }
-    this.#client = new OpenAI({ apiKey }) as unknown as ResponsesParseClient;
+    const clientFactory =
+      input.clientFactory ??
+      ((configuration: OpenAIClientConfiguration) =>
+        new OpenAI(configuration) as unknown as ResponsesParseClient);
+    this.#client = clientFactory({
+      apiKey,
+      timeout: REQUEST_TIMEOUT_MILLISECONDS,
+      maxRetries: OPENAI_SDK_MAX_RETRIES,
+    });
   }
 
   async #attempt(
     request: CompilerTransportRequest,
     structuralRepairIssues: readonly string[],
+    attempt: LiveCompilerAttempt,
   ): Promise<ResponsesParseResult> {
     const prompt = buildCompilerPrompt(
       request.manifest,
       structuralRepairIssues,
     );
+    const startedAt = this.#clock();
     const controller = new AbortController();
-    const timeout = setTimeout(
-      () => controller.abort(),
-      REQUEST_TIMEOUT_MILLISECONDS,
-    );
+    let timedOut = false;
+    const interrupt = () => controller.abort();
+    if (this.#signal?.aborted === true) {
+      controller.abort();
+    } else {
+      this.#signal?.addEventListener("abort", interrupt, { once: true });
+    }
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, REQUEST_TIMEOUT_MILLISECONDS);
+    this.#lifecycleReporter({
+      phase: "start",
+      model: OPENAI_MODEL,
+      attempt,
+      timeoutMs: REQUEST_TIMEOUT_MILLISECONDS,
+      inputManifestDigest: request.manifest.inputManifestDigest,
+    });
     try {
-      return await this.#client.responses.parse(
+      const response = await this.#client.responses.parse(
         {
           model: OPENAI_MODEL,
           instructions: prompt.trustedInstructions,
@@ -189,12 +290,44 @@ export class OpenAIResponsesTransport implements CompilerTransport {
             ),
           },
         },
-        { signal: controller.signal },
+        {
+          signal: controller.signal,
+          timeout: REQUEST_TIMEOUT_MILLISECONDS,
+          maxRetries: OPENAI_SDK_MAX_RETRIES,
+        },
       );
+      this.#lifecycleReporter({
+        phase: "response",
+        attempt,
+        elapsedMs: Math.max(0, Math.round(this.#clock() - startedAt)),
+        requestId: sanitizedLifecycleIdentifier(response.id) ?? "unavailable",
+        returnedModel:
+          sanitizedLifecycleIdentifier(response.model) ?? "unavailable",
+      });
+      return response;
     } catch (error) {
-      throw mapOpenAIError(error);
+      const mapped = mapOpenAIError(error, {
+        interrupted: this.#signal?.aborted === true,
+        timedOut,
+      });
+      const status = numericStatus(error);
+      const upstreamCode = sanitizedLifecycleIdentifier(apiErrorCode(error));
+      const upstreamRequestId = requestId(error);
+      this.#lifecycleReporter({
+        phase: "error",
+        attempt,
+        elapsedMs: Math.max(0, Math.round(this.#clock() - startedAt)),
+        errorClass: mapped.code,
+        ...(status === undefined ? {} : { status }),
+        ...(upstreamCode === undefined ? {} : { code: upstreamCode }),
+        ...(upstreamRequestId === undefined
+          ? {}
+          : { requestId: upstreamRequestId }),
+      });
+      throw mapped;
     } finally {
       clearTimeout(timeout);
+      this.#signal?.removeEventListener("abort", interrupt);
     }
   }
 
@@ -203,7 +336,11 @@ export class OpenAIResponsesTransport implements CompilerTransport {
   ): Promise<CompilerTransportResult> {
     let structuralIssues: readonly string[] = [];
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const response = await this.#attempt(request, structuralIssues);
+      const response = await this.#attempt(
+        request,
+        structuralIssues,
+        (attempt + 1) as LiveCompilerAttempt,
+      );
       const refusal = findRefusal(response.output);
       if (refusal !== undefined) {
         throw new CompilerError({

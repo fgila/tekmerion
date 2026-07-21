@@ -1,7 +1,13 @@
+import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 import {
+  type ClaimCompilerOutput,
+  type CompilerInputManifest,
+  type CompilerTransport,
   CompilerError,
+  type LiveCompilerLifecycleEvent,
   OpenAIResponsesTransport,
   RecordedCompilerTransport,
   buildCompilerInputManifest,
@@ -21,8 +27,127 @@ function print(value: unknown): void {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 }
 
+export function formatLiveLifecycleEvent(
+  event: LiveCompilerLifecycleEvent,
+): string {
+  if (event.phase === "start") {
+    return [
+      "COMPILER_LIVE_START",
+      `  model=${event.model}`,
+      `  attempt=${event.attempt}`,
+      `  timeout_ms=${event.timeoutMs}`,
+      `  input_manifest_digest=${event.inputManifestDigest}`,
+    ].join("\n");
+  }
+  if (event.phase === "response") {
+    return [
+      "COMPILER_LIVE_RESPONSE",
+      `  attempt=${event.attempt}`,
+      `  elapsed_ms=${event.elapsedMs}`,
+      `  request_id=${event.requestId}`,
+      `  returned_model=${event.returnedModel}`,
+    ].join("\n");
+  }
+  return [
+    "COMPILER_LIVE_ERROR",
+    `  attempt=${event.attempt}`,
+    `  elapsed_ms=${event.elapsedMs}`,
+    `  error_class=${event.errorClass}`,
+    ...(event.status === undefined ? [] : [`  status=${event.status}`]),
+    `  code=${event.code ?? "none"}`,
+    ...(event.requestId === undefined
+      ? []
+      : [`  request_id=${event.requestId}`]),
+  ].join("\n");
+}
+
+export interface CompilerSignalSource {
+  once(event: "SIGINT", listener: () => void): unknown;
+  removeListener(event: "SIGINT", listener: () => void): unknown;
+}
+
+interface LiveTransportOptions {
+  readonly signal: AbortSignal;
+  readonly lifecycleReporter: (event: LiveCompilerLifecycleEvent) => void;
+}
+
+export async function runLiveCommand(input: {
+  readonly workspaceRoot: string;
+  readonly relativePath: string;
+  readonly manifest: CompilerInputManifest;
+  readonly signalSource?: CompilerSignalSource;
+  readonly createTransport?: (
+    options: LiveTransportOptions,
+  ) => CompilerTransport;
+  readonly writeArtifact?: typeof writeLiveCandidateArtifact;
+  readonly lifecycleWriter?: (message: string) => void;
+}): Promise<ClaimCompilerOutput> {
+  const signalSource = input.signalSource ?? process;
+  const controller = new AbortController();
+  let interrupted = false;
+  const interrupt = () => {
+    interrupted = true;
+    controller.abort();
+  };
+  signalSource.once("SIGINT", interrupt);
+  let output: ClaimCompilerOutput;
+  try {
+    const createTransport =
+      input.createTransport ??
+      ((options: LiveTransportOptions) =>
+        new OpenAIResponsesTransport(options));
+    try {
+      output = await compileClaim({
+        manifest: input.manifest,
+        transport: createTransport({
+          signal: controller.signal,
+          lifecycleReporter: (event) =>
+            (
+              input.lifecycleWriter ??
+              ((message: string) => process.stderr.write(`${message}\n`))
+            )(formatLiveLifecycleEvent(event)),
+        }),
+      });
+    } catch (error) {
+      if (
+        interrupted &&
+        !(
+          error instanceof CompilerError &&
+          error.code === "OPENAI_REQUEST_INTERRUPTED"
+        )
+      ) {
+        throw new CompilerError({
+          code: "OPENAI_REQUEST_INTERRUPTED",
+          message: "The live compiler request was interrupted.",
+          recoveryAction:
+            "No candidate was written; start a new human-authorized call if needed.",
+          cause: error,
+        });
+      }
+      throw error;
+    }
+    if (interrupted) {
+      throw new CompilerError({
+        code: "OPENAI_REQUEST_INTERRUPTED",
+        message: "The live compiler request was interrupted.",
+        recoveryAction:
+          "No candidate was written; start a new human-authorized call if needed.",
+      });
+    }
+  } finally {
+    signalSource.removeListener("SIGINT", interrupt);
+  }
+  await (input.writeArtifact ?? writeLiveCandidateArtifact)({
+    workspaceRoot: input.workspaceRoot,
+    relativePath: input.relativePath,
+    output,
+  });
+  return output;
+}
+
 function exitCode(error: CompilerError): number {
   if (error.code === "RECORDED_ARTIFACT_NOT_AVAILABLE") return 20;
+  if (error.code === "OPENAI_REQUEST_INTERRUPTED") return 130;
   if (
     error.code === "COMPILER_INPUT_INVALID" ||
     error.code === "COMPILER_OUTPUT_INVALID" ||
@@ -99,14 +224,10 @@ async function main(): Promise<void> {
         recoveryAction: "Use --output .tekmerion/compiler/live-candidate.json.",
       });
     }
-    const output = await compileClaim({
-      manifest,
-      transport: new OpenAIResponsesTransport(),
-    });
-    await writeLiveCandidateArtifact({
+    const output = await runLiveCommand({
       workspaceRoot,
       relativePath,
-      output,
+      manifest,
     });
     print({
       status: "LIVE_CANDIDATE_WRITTEN_PENDING_HUMAN_REVIEW",
@@ -131,20 +252,30 @@ async function main(): Promise<void> {
   });
 }
 
-try {
-  await main();
-} catch (error) {
-  const compilerError =
-    error instanceof CompilerError
-      ? error
-      : new CompilerError({
-          code: "OPENAI_REQUEST_FAILED",
-          message: error instanceof Error ? error.message : String(error),
-          recoveryAction: "Review the sanitized compiler error.",
-          cause: error,
-        });
-  process.stderr.write(
-    `${JSON.stringify(serializeCompilerError(compilerError))}\n`,
-  );
-  process.exit(exitCode(compilerError));
+async function runFromProcess(): Promise<void> {
+  try {
+    await main();
+  } catch (error) {
+    const compilerError =
+      error instanceof CompilerError
+        ? error
+        : new CompilerError({
+            code: "OPENAI_REQUEST_FAILED",
+            message: error instanceof Error ? error.message : String(error),
+            recoveryAction: "Review the sanitized compiler error.",
+            cause: error,
+          });
+    process.stderr.write(
+      `${JSON.stringify(serializeCompilerError(compilerError))}\n`,
+    );
+    process.exitCode = exitCode(compilerError);
+  }
+}
+
+const invokedPath = process.argv[1];
+if (
+  invokedPath !== undefined &&
+  path.resolve(invokedPath) === fileURLToPath(import.meta.url)
+) {
+  await runFromProcess();
 }

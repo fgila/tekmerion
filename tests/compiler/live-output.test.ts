@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -90,6 +90,9 @@ describe("live candidate output confinement", () => {
         output: synthetic,
       }),
     ).rejects.toMatchObject({ code: "LIVE_OUTPUT_WRITE_FAILED" });
+    await expect(
+      access(path.join(root, ".tekmerion/compiler/synthetic.json")),
+    ).rejects.toBeDefined();
 
     await symlink(external, path.join(root, ".tekmerion"));
     await expect(

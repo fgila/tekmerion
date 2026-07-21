@@ -2,10 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   type ClaimCompilerOutput,
+  type LiveCompilerLifecycleEvent,
+  type OpenAIClientConfiguration,
   type ResponsesParseClient,
   FakeCompilerTransport,
   OPENAI_MODEL,
+  OPENAI_SDK_MAX_RETRIES,
   OpenAIResponsesTransport,
+  REQUEST_TIMEOUT_MILLISECONDS,
   RecordedCompilerTransport,
   buildCompilerInputManifest,
   compileClaim,
@@ -287,6 +291,60 @@ describe("offline compiler transports", () => {
     );
   });
 
+  it("suppresses raw upstream error text from lifecycle and CLI errors", async () => {
+    const manifest = await buildCompilerInputManifest(workspaceRoot);
+    const lifecycle: LiveCompilerLifecycleEvent[] = [];
+    const secret = ["sk", "raw-error-secret-canary"].join("-");
+    const rawResponse = "raw-response-body-canary";
+    const client = makeClient(async () => {
+      throw Object.assign(
+        new Error(
+          `Bearer ${secret} request_body sourceExcerpts ${rawResponse}`,
+        ),
+        {
+          status: 500,
+          code: "server_error",
+          request_id: "req_sanitized_error",
+        },
+      );
+    });
+    let captured: unknown;
+
+    try {
+      await compileClaim({
+        manifest,
+        transport: new OpenAIResponsesTransport({
+          client,
+          lifecycleReporter: (event) => lifecycle.push(event),
+        }),
+      });
+    } catch (error) {
+      captured = error;
+    }
+
+    const serialized = JSON.stringify(serializeCompilerError(captured));
+    const lifecycleText = JSON.stringify(lifecycle);
+    expect(serialized).toContain(
+      "OpenAI request failed before a candidate was accepted.",
+    );
+    expect(serialized).not.toContain(secret);
+    expect(serialized).not.toContain(rawResponse);
+    expect(serialized).not.toContain("sourceExcerpts");
+    expect(lifecycleText).not.toContain(secret);
+    expect(lifecycleText).not.toContain(rawResponse);
+    expect(lifecycle).toMatchObject([
+      { phase: "start", attempt: 1 },
+      {
+        phase: "error",
+        attempt: 1,
+        errorClass: "OPENAI_REQUEST_FAILED",
+        status: 500,
+        code: "server_error",
+        requestId: "req_sanitized_error",
+      },
+    ]);
+  });
+
   it.each([
     [
       "authorization",
@@ -303,6 +361,13 @@ describe("offline compiler transports", () => {
       Object.assign(new Error("bounded timeout"), { name: "AbortError" }),
       "OPENAI_TIMEOUT",
     ],
+    [
+      "network",
+      Object.assign(new Error("network unavailable"), {
+        code: "network_error",
+      }),
+      "OPENAI_REQUEST_FAILED",
+    ],
   ])("does not retry %s errors", async (_name, failure, expectedCode) => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
     let calls = 0;
@@ -318,6 +383,137 @@ describe("offline compiler transports", () => {
       }),
     ).rejects.toMatchObject({ code: expectedCode });
     expect(calls).toBe(1);
+  });
+
+  it("pins the real SDK client to timeout 90000 and maxRetries 0", () => {
+    const syntheticKey = ["sk", "offline-client-config-canary"].join("-");
+    vi.stubEnv("OPENAI_API_KEY", syntheticKey);
+    let configuration: OpenAIClientConfiguration | undefined;
+    try {
+      new OpenAIResponsesTransport({
+        clientFactory: (input) => {
+          configuration = input;
+          return makeClient(async () => response({ parsed: {} }));
+        },
+      });
+      expect(configuration).toEqual({
+        apiKey: syntheticKey,
+        timeout: REQUEST_TIMEOUT_MILLISECONDS,
+        maxRetries: OPENAI_SDK_MAX_RETRIES,
+      });
+      expect(OPENAI_SDK_MAX_RETRIES).toBe(0);
+      expect(REQUEST_TIMEOUT_MILLISECONDS).toBe(90_000);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("uses maxRetries 0 and timeout 90000 for both structural attempts", async () => {
+    const manifest = await buildCompilerInputManifest(workspaceRoot);
+    const candidate = makeValidCandidate(manifest);
+    const options: unknown[] = [];
+    const lifecycle: LiveCompilerLifecycleEvent[] = [];
+    let now = 0;
+    const client = makeClient(async (_request, requestOptions) => {
+      options.push(requestOptions);
+      now += 25;
+      return options.length === 1
+        ? response({ parsed: {} })
+        : response({ parsed: candidate });
+    });
+
+    const output = await compileClaim({
+      manifest,
+      transport: new OpenAIResponsesTransport({
+        client,
+        clock: () => now,
+        lifecycleReporter: (event) => lifecycle.push(event),
+      }),
+    });
+
+    expect(options).toHaveLength(2);
+    expect(options).toEqual([
+      expect.objectContaining({
+        timeout: REQUEST_TIMEOUT_MILLISECONDS,
+        maxRetries: OPENAI_SDK_MAX_RETRIES,
+        signal: expect.any(AbortSignal),
+      }),
+      expect.objectContaining({
+        timeout: REQUEST_TIMEOUT_MILLISECONDS,
+        maxRetries: OPENAI_SDK_MAX_RETRIES,
+        signal: expect.any(AbortSignal),
+      }),
+    ]);
+    expect(lifecycle).toMatchObject([
+      { phase: "start", attempt: 1, timeoutMs: 90_000 },
+      { phase: "response", attempt: 1, elapsedMs: 25 },
+      { phase: "start", attempt: 2, timeoutMs: 90_000 },
+      { phase: "response", attempt: 2, elapsedMs: 25 },
+    ]);
+    expect(output.provenance.retryCount).toBe(1);
+  });
+
+  it("aborts one request at 90000 ms without application repair", async () => {
+    vi.useFakeTimers();
+    try {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      const lifecycle: LiveCompilerLifecycleEvent[] = [];
+      let calls = 0;
+      let capturedOptions:
+        | {
+            readonly signal?: AbortSignal;
+            readonly timeout?: number;
+            readonly maxRetries?: number;
+          }
+        | undefined;
+      const client = makeClient(async (_request, requestOptions) => {
+        calls += 1;
+        capturedOptions = requestOptions;
+        return new Promise((_resolve, reject) => {
+          const rejectAbort = () => {
+            const error = new Error("bounded abort");
+            error.name = "AbortError";
+            reject(error);
+          };
+          if (requestOptions?.signal?.aborted === true) {
+            rejectAbort();
+            return;
+          }
+          requestOptions?.signal?.addEventListener("abort", rejectAbort, {
+            once: true,
+          });
+        });
+      });
+      const assertion = expect(
+        compileClaim({
+          manifest,
+          transport: new OpenAIResponsesTransport({
+            client,
+            lifecycleReporter: (event) => lifecycle.push(event),
+          }),
+        }),
+      ).rejects.toMatchObject({ code: "OPENAI_TIMEOUT" });
+
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MILLISECONDS);
+      await assertion;
+
+      expect(calls).toBe(1);
+      expect(capturedOptions).toMatchObject({
+        timeout: 90_000,
+        maxRetries: 0,
+      });
+      expect(lifecycle).toMatchObject([
+        { phase: "start", attempt: 1, timeoutMs: 90_000 },
+        {
+          phase: "error",
+          attempt: 1,
+          elapsedMs: 90_000,
+          errorClass: "OPENAI_TIMEOUT",
+        },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("requires an environment key only when constructing the real live client", () => {
