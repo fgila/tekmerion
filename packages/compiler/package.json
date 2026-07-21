@@ -1,0 +1,12 @@
+{
+  "name": "@tekmerion/compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@tekmerion/domain": "0.1.0",
+    "openai": "6.48.0",
+    "zod": "4.4.3"
+  }
+}

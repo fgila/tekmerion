@@ -6,6 +6,9 @@ const commands = [
   ["format:check", 0],
   ["lint", 0],
   ["typecheck", 0],
+  ["compiler:validate", 0],
+  ["compiler:index", 0],
+  ["test:compiler", 0],
   ["test:unit", 0],
   ["test:verdict-semantics", 0],
   ["test:selector:oracle", 0],
@@ -45,5 +48,5 @@ for (const [scriptWithArguments, expectedStatus] of commands) {
 }
 
 console.log(
-  "P2/K2 baseline validation complete; hero verify:claim returned expected UNKNOWN (20).",
+  "P3A offline validation complete; hero verify:claim returned expected UNKNOWN (20).",
 );

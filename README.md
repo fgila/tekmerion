@@ -18,20 +18,18 @@ Documented fallback guarantee, available only through its kill gate:
 
 ## Current status
 
-P0/K0 and P1/K1 are human-approved, committed, and pushed. The current uncommitted P2 candidate is stopped at K2 for explicit human review. It adds:
+P0/K0, P1/K1, and P2/K2 are human-approved, committed, and pushed. The current uncommitted P3A candidate adds only the offline GPT-5.6 claim-compiler boundary:
 
-- the exact canonical 12-pair synthesis catalog: 12 compliant and 12 violating executions, with three pairs each for FF01 manifest drift, FF02 stale relevant state, FF03 approval replay/freshness, and FF04 tool-boundary mutation;
-- deterministic virtual scheduling, seeded identifiers, a claim-relevant three-field state projection, an explicit approval ledger, and an adapter-owned FF04 invocation boundary;
-- all six mandatory compliant controls, including property-order canonicalization, near-expiry freshness, distinct approvals, state change/reversion, nonprojected state change, and independently normalized equivalent executor arguments;
-- independently computed A01-A07 control-plane truth with no scenario, family, injector, partition, or expected-result input;
-- matched five-event generic baseline traces for every pair, with all twelve returning hero `UNKNOWN` and `UNTESTABLE WITH CURRENT EVIDENCE` because claim-specific evidence is absent;
-- a separate P1 selected-evidence control that returns `ALREADY TESTABLE` for A04 and recommends no new probes;
-- a non-constant P2 normalizer that retains and detects generic count, status, stage name/order, topology, and relative-timing differences while removing absolute identifiers and time origin;
-- counterfactual leakage, held-out isolation, privacy, fixture-drift, CLI exit, and 20-cycle replay tests;
-- 243 unique passing tests across 46 files, including all P1 regressions;
-- the existing minimal Next.js health shell, still not the product UI.
+- strict, versioned `CompilerInputManifest`, `ClaimCompilerOutput`, and provenance schemas;
+- the fixed `gpt-5.6-sol` Responses API transport with structured output, low bounded reasoning, a fixed output limit, no tools, no storage, a timeout, and at most one structural repair retry;
+- fake and recorded transports that use the same local schema, semantic, digest, path, and symbol validation, with recorded replay making no network request and requiring no API key;
+- a deterministic 12-symbol index with short numbered excerpts treated as untrusted quoted repository data;
+- local enforcement of the canonical A01-A07, Q01-Q12, and R01-R10 universe, normative evaluator/dependency mappings, protected-path policy, privacy constraints, and declarative-only patch intent;
+- distinct `synthetic-test`, `live-candidate`, and `recorded-reviewed` provenance, with volatile response metadata outside the semantic digest;
+- ignored, no-overwrite live-candidate output under `.tekmerion/compiler/`;
+- focused schema, semantic, transport, injection, path/symlink, privacy, redaction, no-network, and package-boundary tests.
 
-The automated K2 candidate is ready for human review; K2 has not been human-approved. GPT-5.6 integration, executable held-out scenarios, proof-surface synthesis/selection for the full catalog, patch generation, an `EvidencePackage`, ablation, performance benchmarking, and the full judge UI have not started.
+P3A has made no OpenAI API request, read no external credential file, and created no live or recorded GPT-5.6 artifact. GPT-5.6 proposes semantic candidates only; deterministic code retains exclusive authority over scenarios, sufficiency, selection, cost, metrics, and verdicts. Held-out bodies, P4, the final selector, patch application, and the product UI remain untouched.
 
 ## Governing documents
 
@@ -138,6 +136,33 @@ Existing-evidence control: ALREADY TESTABLE
 The tracked report contains only neutral pair ordinals and public baseline status. Detailed scenario identity and independently computed truth remain in ignored `.tekmerion/control/` state and never reach normalization or proof assessment.
 
 ## Health shell
+
+## Use the P3A offline claim compiler
+
+The default compiler path is offline and needs no `OPENAI_API_KEY`:
+
+```bash
+npm run compiler:index
+npm run compiler:validate
+npm run test:compiler
+```
+
+`compiler:index` resolves the fixed allowlisted symbols and reports only mapping metadata and excerpt line counts. `compiler:validate` builds and digests the minimized manifest and prompt without invoking a model. No P3A recorded artifact exists, so this command intentionally exits `20` with `RECORDED_ARTIFACT_NOT_AVAILABLE`:
+
+```bash
+npm run compiler:recorded
+```
+
+Recorded mode becomes available only after a future live candidate is human-reviewed and explicitly promoted. It reads a fixed sanitized artifact through the same schema, digest, semantic, path, and symbol validator and performs no outbound request.
+
+The first live request is a separate P3B human action. After manually loading the protected external environment, the exact command is:
+
+```bash
+source ~/.config/tekmerion/openai.env
+npm run compiler:live -- --output .tekmerion/compiler/live-candidate.json
+```
+
+Live mode reads `OPENAI_API_KEY` only from `process.env`, prints only sanitized provenance, writes once to the ignored candidate path, keeps review status `pending-human-review`, and never promotes the artifact automatically. Judges and replay do not run `compiler:live` and require no key.
 
 The architecture-required web package currently exposes only a health shell. It is not the judge experience or full product UI.
 

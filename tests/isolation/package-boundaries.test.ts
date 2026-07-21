@@ -68,6 +68,7 @@ describe("P1A package and source isolation", () => {
   const root = process.cwd();
   const manifestPaths = [
     "apps/web/package.json",
+    "packages/compiler/package.json",
     "packages/domain/package.json",
     "packages/workflow/package.json",
     "packages/telemetry/package.json",
@@ -84,6 +85,11 @@ describe("P1A package and source isolation", () => {
     expect(rootManifest.workspaces).toEqual(["apps/*", "packages/*"]);
     expect(byName.get("@tekmerion/domain")?.dependencies).toEqual({
       "json-canonicalize": "2.0.0",
+      zod: "4.4.3",
+    });
+    expect(byName.get("@tekmerion/compiler")?.dependencies).toEqual({
+      "@tekmerion/domain": "0.1.0",
+      openai: "6.48.0",
       zod: "4.4.3",
     });
     expect(byName.get("@tekmerion/workflow")?.dependencies).toEqual({
@@ -106,7 +112,7 @@ describe("P1A package and source isolation", () => {
     expect(hasWorkspaceCycle(manifests)).toBe(false);
   });
 
-  test("does not install excluded infrastructure or later-phase clients", () => {
+  test("installs only the authorized model client and excludes later infrastructure", () => {
     const lock = JSON.parse(
       readFileSync(resolve(root, "package-lock.json"), "utf8"),
     ) as {
@@ -114,7 +120,6 @@ describe("P1A package and source isolation", () => {
     };
     const installedPackageKeys = Object.keys(lock.packages ?? {});
     const forbiddenKeys = [
-      "node_modules/openai",
       "node_modules/@playwright/test",
       "node_modules/playwright",
       "node_modules/playwright-core",
@@ -126,6 +131,13 @@ describe("P1A package and source isolation", () => {
     for (const key of forbiddenKeys) {
       expect(installedPackageKeys).not.toContain(key);
     }
+    expect(installedPackageKeys).toContain("node_modules/openai");
+    expect(
+      (
+        lock.packages?.["node_modules/openai"] as
+          { readonly version?: string } | undefined
+      )?.version,
+    ).toBe("6.48.0");
     expect(
       installedPackageKeys.some(
         (key) =>

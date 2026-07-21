@@ -4,11 +4,11 @@ This log records implementation provenance and review gates. It must remain fact
 
 ## Specification and runtime baseline
 
-| Commit | Tag | Recorded event |
-|---|---|---|
-| `50370ff9999d0243a2453bc77ccd1456fdb7251b` | `spec-v1.1` | Original frozen pre-implementation specification: `docs: freeze TEKMERION pre-implementation specification`. |
-| `1a924f545be32985b469c232bfedb01a48af31b9` | — | Reference runtime pin: `chore: pin Node.js reference runtime`. |
-| `ce7cfcebf548510cfde9193ea41cb95e886fa08b` | `spec-v1.1.1` | Human-reviewed correction: `docs: align hierarchy and action projection contract`. |
+| Commit                                     | Tag           | Recorded event                                                                                               |
+| ------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| `50370ff9999d0243a2453bc77ccd1456fdb7251b` | `spec-v1.1`   | Original frozen pre-implementation specification: `docs: freeze TEKMERION pre-implementation specification`. |
+| `1a924f545be32985b469c232bfedb01a48af31b9` | —             | Reference runtime pin: `chore: pin Node.js reference runtime`.                                               |
+| `ce7cfcebf548510cfde9193ea41cb95e886fa08b` | `spec-v1.1.1` | Human-reviewed correction: `docs: align hierarchy and action projection contract`.                           |
 
 `spec-v1.1` remains attached to the original specification commit. `spec-v1.1.1` identifies the corrected specification commit.
 
@@ -127,3 +127,30 @@ This repository task is being carried out in the primary Codex implementation th
 - **Risks and limits:** The fixed local fixture paths assume one writer. P2 establishes baseline insufficiency only; it does not select the canonical proof surface, run held-out scenarios, establish hero testability, generate a patch or `EvidencePackage`, call GPT-5.6, benchmark performance, or build the product UI. The moderate PostCSS advisory and documented optional-tree anomaly remain.
 - **Checkpoint status:** Automated K2 conditions pass and human K2 review is complete and approved. The atomic P2 commit is pending in this operation.
 - **Next gate:** Create the exact authorized 38-path P2 checkpoint, fast-forward `main`, and push only `main`. Do not create a tag or begin P3.
+
+## 2026-07-20 — P3A offline GPT-5.6 claim-compiler boundary
+
+- **Recorded:** `2026-07-20T19:25:40-06:00`
+- **Baseline commit:** `78686855368e88d95d5485dabcfadf3e0913ef88`
+- **Task:** Implement and validate the offline GPT-5.6 claim-compiler boundary, then stop before any live OpenAI API request.
+- **Codex contribution:** Added the compiler workspace, fixed registries for A01-A07/Q01-Q12/R01-R10, a bounded 12-symbol repository index with short excerpts, canonical input-manifest and prompt construction, strict Zod contracts, semantic and path-policy validation, fake/recorded/live transport boundaries, provenance enforcement, safe ignored live-candidate persistence, non-interactive CLI commands, adversarial tests, dependency documentation, and validation orchestration.
+- **GPT-5.6 product artifact:** None. No live request was made, no recorded candidate exists, and no model-produced candidate, patch, verdict, selection, metric, or evidence package was used.
+- **Human decision:** The human explicitly reviewed and approved the P3A offline compiler and authorized its atomic Git checkpoint. The first live call, model-candidate review, acceptance, and any promotion remain separate future human actions; Codex did not approve its own output.
+- **Compiler boundary:** Live transport is fixed to `gpt-5.6-sol`, the official OpenAI SDK, the Responses API, strict structured output, `reasoning.effort=low`, `store=false`, no tools, a 24,000-token output ceiling, a 90-second timeout, and at most one retry for structural validation. Semantic, refusal, authorization, quota, and timeout failures are not retried. Input is limited to the bounded guarantee, exact registries, current telemetry field names, constraints, allowlisted symbols/excerpts, and manifest provenance; it excludes held-out payloads, control-plane truth, Git secrets, raw prompts, and raw action manifests.
+- **Deterministic authority:** Model output is candidate data only. Local code validates IDs, dependencies, obligation coverage, mappings, approved paths/symbols, required rejected alternatives, claims, provenance, and the recomputed manifest digest. It cannot set verdicts, costs, tie breaks, source code, commands, or self-approved coverage.
+- **Transports and artifacts:** Fake transport performs no network work. Recorded transport targets only `fixtures/model/claim-compiler-reviewed.json`, validates through the same contracts, and returns stable unavailable status `20` while the fixture is absent. Live mode requires an explicit output path under ignored `.tekmerion/compiler/`, refuses symlinks/overwrite, writes only `live-candidate` / `pending-human-review` provenance, and cannot promote a candidate. No live or recorded artifact was created.
+- **Dependency:** Added exact `openai@6.48.0` (Apache-2.0) only to `packages/compiler`. The lockfile adds the workspace link and SDK entry; the existing Zod installation satisfies the SDK's optional peer, so no additional required transitive runtime package was introduced. No dotenv, AST, orchestration, or agent-framework package was added.
+- **Validation:**
+  - Runtime was Node.js `v24.15.0` and npm `11.12.1`; `npm ci` installed 170 locked packages.
+  - `npm run format:check`, `npm run lint -- --max-warnings=0`, and `npm run typecheck` passed.
+  - `npm run test:compiler` passed 61 tests across ten files. The focused split passed 19 unit tests, 18 integration tests, 20 security tests, six privacy tests, and three boundary tests.
+  - `npm run compiler:validate` and `npm run compiler:index` passed with seven obligations, twelve probes, ten predicates, twelve symbols, twelve excerpts, and manifest digest `sha256:3e50178ecd703463cfac4a360a38a68135931253fefc0d684f00e3e525a97f69`; both confirmed no live request and no held-out content.
+  - CLI integration proved recorded-unavailable exit `20`, offline validation exit `0`, and live missing-output/key rejection exit `30` before transport construction or request.
+  - `npm run experiment:baseline -- --check`, `npm run p1:vertical-slice -- --check`, `npm run verify`, `npm run verify:held-out-isolation`, `npm run verify:ground-truth-isolation`, `npm run test:privacy`, and `npm run build` passed.
+  - `npm run validate` passed the complete P3A pipeline in 77.6 seconds: compiler, unit, integration, privacy, isolation, reproducibility, P1/P2, build, secret scan, and expected `verify:claim` status `20`. The final secret scan covered 175 working-tree files and seven commits with zero findings.
+  - `npm audit --omit=dev --audit-level=high` exited zero with no high/critical production finding and two existing moderate PostCSS findings; no forced fix was used.
+- **Validation remediation:** One premature parallel invocation of legacy suites shared writable `.tekmerion/` state and was discarded; reset plus the required serial rerun passed all 27 isolation tests. Synthetic credential canaries initially matched the repository scanner and were split into runtime fragments; focused tests and the complete validation rerun then passed with zero scanner findings.
+- **Generated artifacts:** None from GPT-5.6. No live candidate, recorded fixture, held-out result, PatchSpec, selection certificate, evidence package, screenshot, metric, credential, or Session ID was created. Validation created only resettable ignored local state.
+- **Risks and limits:** The offline boundary has not been exercised against the real API. Recorded replay remains intentionally unavailable until a human reviews and deliberately adds a candidate. Candidate probe/predicate mappings remain proposals, not approved coverage or deterministic verifier authority. The local state paths retain the documented single-writer constraint, and two moderate PostCSS findings remain.
+- **Checkpoint status:** P3A offline validation passes and the offline compiler is human-reviewed and approved. Its atomic Git checkpoint is authorized in this operation; no model candidate exists or is approved.
+- **Next gate:** Create the exact authorized P3A checkpoint and stop before P3B or the first live request. A later live call requires separate explicit human authorization.

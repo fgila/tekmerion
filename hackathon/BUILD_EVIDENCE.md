@@ -2,18 +2,18 @@
 
 ## Status
 
-P0/K0 and P1/K1 are human-approved, committed, and pushed. P2/K2 is human-reviewed and approved, and its atomic commit is pending in this operation. Its 12 canonical synthesis pairs produce matched generic baseline evidence and hero `UNKNOWN` / `UNTESTABLE WITH CURRENT EVIDENCE`; the separate P1 A04 control remains `ALREADY TESTABLE`. No executable held-out result, GPT-5.6 integration, full-catalog proof-surface selection, patch generation, `EvidencePackage`, or complete judge UI is claimed.
+P0/K0, P1/K1, and P2/K2 are human-approved and committed. The P3A offline claim compiler is human-reviewed and approved, with its atomic checkpoint pending in this operation: its schemas, bounded input manifest, prompt boundary, deterministic validation, transports, provenance, path policy, CLI, and adversarial tests pass. No live OpenAI request, recorded model artifact, executable held-out result, full-catalog selection, PatchSpec, `EvidencePackage`, or complete judge UI is claimed.
 
 ## Responsibility boundaries
 
-| Contributor or subsystem | Responsibility | Current evidence |
-|---|---|---|
-| Human | Product identity, hero/fallback guarantees, normative hierarchy, formal semantics, acceptance gates, dependency exceptions, and approval decisions. | Frozen specification tags; approved P0/K0, P1/K1, and P2/K2; atomic P2 commit pending. |
-| Codex | Materialize requested repository changes, add deterministic/adversarial validation, and report results without self-approval. | Committed P1 plus the current uncommitted P2 catalog/runtime/analyzer/tests and closeout evidence. |
-| GPT-5.6 | Future schema-validated claim and semantic evidence candidates, with live or recorded provenance. | None. P1 and P2 make no model call and contain no recorded model artifact. |
-| Deterministic runtime | Run the bounded workflow, emit/normalize allowlisted telemetry, evaluate predicates, select bounded surfaces, and preserve isolation. | P1 selected R05/toy-oracle behavior plus P2 four-family control truth and generic baseline blindness. |
+| Contributor or subsystem | Responsibility                                                                                                                                         | Current evidence                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Human                    | Product identity, hero/fallback guarantees, normative hierarchy, formal semantics, acceptance gates, dependency exceptions, and approval decisions.    | Frozen specification tags; approved P0/K0, P1/K1, and P2/K2; explicitly authorized P3A offline work and reserved the first live call/review. |
+| Codex                    | Materialize requested repository changes, add deterministic/adversarial validation, and report results without self-approval.                          | Committed P1/P2 plus the current unstaged P3A compiler boundary, tests, and evidence.                                                        |
+| GPT-5.6                  | Schema-validated claim and semantic-evidence candidates with explicit live or recorded provenance.                                                     | None. P3A made no live call and created no recorded or model-derived artifact.                                                               |
+| Deterministic runtime    | Run the bounded workflow, validate compiler candidates, emit/normalize evidence, evaluate predicates, select bounded surfaces, and preserve isolation. | P1/P2 deterministic evidence plus P3A manifest, semantic, provenance, transport-policy, path, and privacy validation.                        |
 
-No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not approve its own changes. K2 was human-reviewed and approved; the atomic P2 commit is pending in this operation.
+No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not approve its own changes. K2 is approved and committed; P3A is offline-only and awaits a separate human live-call decision.
 
 ## Human decisions evidenced
 
@@ -27,16 +27,17 @@ No model output determines `PASS`, `FAIL`, `UNKNOWN`, or `ERROR`. Codex does not
 - Implement P1A baseline only, then stop before Q04/Q06 proof-surface instrumentation for explicit human review.
 - Implement P1B only through the deterministic Q04/Q06/R05 and bounded toy-oracle slice, then stop at K1 for explicit human review.
 - After human K1 approval and the atomic P1 commit, implement only the deterministic 12-pair synthesis baseline catalog and stop at K2 before P3.
+- Implement and validate only the P3A offline claim-compiler boundary, then stop before any live OpenAI request or candidate promotion.
 
 ## Specification and checkpoint provenance
 
-| Artifact | Identifier | Meaning |
-|---|---|---|
-| Original specification commit/tag | `50370ff9999d0243a2453bc77ccd1456fdb7251b` / `spec-v1.1` | Frozen original pre-implementation specification. |
-| Runtime commit | `1a924f545be32985b469c232bfedb01a48af31b9` | Node.js reference-runtime pin. |
-| Corrected specification commit/tag | `ce7cfcebf548510cfde9193ea41cb95e886fa08b` / `spec-v1.1.1` | Human-approved hierarchy/action-projection correction. |
-| P1B baseline | `116aa306eafd90eda1493e7b4c624962796b24d3` | Committed P1A checkpoint and starting point for the subsequently committed P1B work. |
-| K1 checkpoint / P2 baseline | `7fad2b81d893dddae168c163295ec6cfa30cf337` | Human-approved, committed, and pushed P1/K1 checkpoint; starting point for the uncommitted P2 candidate. |
+| Artifact                           | Identifier                                                 | Meaning                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Original specification commit/tag  | `50370ff9999d0243a2453bc77ccd1456fdb7251b` / `spec-v1.1`   | Frozen original pre-implementation specification.                                                        |
+| Runtime commit                     | `1a924f545be32985b469c232bfedb01a48af31b9`                 | Node.js reference-runtime pin.                                                                           |
+| Corrected specification commit/tag | `ce7cfcebf548510cfde9193ea41cb95e886fa08b` / `spec-v1.1.1` | Human-approved hierarchy/action-projection correction.                                                   |
+| P1B baseline                       | `116aa306eafd90eda1493e7b4c624962796b24d3`                 | Committed P1A checkpoint and starting point for the subsequently committed P1B work.                     |
+| K1 checkpoint / P2 baseline        | `7fad2b81d893dddae168c163295ec6cfa30cf337`                 | Human-approved, committed, and pushed P1/K1 checkpoint; starting point for the uncommitted P2 candidate. |
 
 Product research and concept development predated implementation. No Session ID is recorded in this evidence file.
 
@@ -44,17 +45,17 @@ Product research and concept development predated implementation. No Session ID 
 
 The state column records the prospective-commit review state at P1A closeout. P1A was subsequently committed at `116aa306eafd90eda1493e7b4c624962796b24d3`.
 
-| Artifact | Creator | State | Evidence claim |
-|---|---|---|---|
-| Root/workspace package metadata and lockfile | Codex under explicit P1A scope | Prospective commit; approved and tested | Exact Node/npm/dependency versions, workspaces, and non-interactive P1A commands. |
-| `packages/domain` | Codex | Prospective commit; approved and tested | Strict P1A schemas, exact four-field action projection, canonicalization wrapper, virtual clock, seeded IDs. |
-| `packages/workflow` | Codex | Prospective commit; approved and tested | In-memory planner/approval/executor/simulated-tool path and execution-side FF01 version mutation. |
-| `packages/telemetry` | Codex | Prospective commit; approved and tested | OpenTelemetry root/stage topology, local allowlisted JSONL exporter, safe ingestion, and deterministic normalizer. |
-| `packages/proof` | Codex | Prospective commit; approved and tested | Baseline-only deterministic mapping to A04/hero `UNKNOWN` and `UNTESTABLE WITH CURRENT EVIDENCE`. No R05 or PASS/FAIL action verdict. |
-| `scripts/reset.ts`, `run-p1a.ts`, `verify-claim.ts`, validation support | Codex | Prospective commit; approved and tested | Safe reset, replay, public exit status, and complete P1A validation orchestration. |
-| `tests/` | Codex | Prospective commit; 78 tests passing | Canonicalization, malformed input, matched topology, privacy, ground-truth isolation, normalizer non-degeneracy, counterfactual isolation, symlink/path safety, and 20-cycle replay coverage. |
-| `apps/web` | Codex | Prospective commit; build passed | Architecture-required localhost-only health shell with Next.js telemetry disabled. Not a product UI. |
-| P1A documentation and dependency inventory | Codex | Prospective commit; technically approved | Describes only observed P1A behavior, limitations, commands, dependencies, licenses, and audit exception. |
+| Artifact                                                                | Creator                        | State                                    | Evidence claim                                                                                                                                                                                |
+| ----------------------------------------------------------------------- | ------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root/workspace package metadata and lockfile                            | Codex under explicit P1A scope | Prospective commit; approved and tested  | Exact Node/npm/dependency versions, workspaces, and non-interactive P1A commands.                                                                                                             |
+| `packages/domain`                                                       | Codex                          | Prospective commit; approved and tested  | Strict P1A schemas, exact four-field action projection, canonicalization wrapper, virtual clock, seeded IDs.                                                                                  |
+| `packages/workflow`                                                     | Codex                          | Prospective commit; approved and tested  | In-memory planner/approval/executor/simulated-tool path and execution-side FF01 version mutation.                                                                                             |
+| `packages/telemetry`                                                    | Codex                          | Prospective commit; approved and tested  | OpenTelemetry root/stage topology, local allowlisted JSONL exporter, safe ingestion, and deterministic normalizer.                                                                            |
+| `packages/proof`                                                        | Codex                          | Prospective commit; approved and tested  | Baseline-only deterministic mapping to A04/hero `UNKNOWN` and `UNTESTABLE WITH CURRENT EVIDENCE`. No R05 or PASS/FAIL action verdict.                                                         |
+| `scripts/reset.ts`, `run-p1a.ts`, `verify-claim.ts`, validation support | Codex                          | Prospective commit; approved and tested  | Safe reset, replay, public exit status, and complete P1A validation orchestration.                                                                                                            |
+| `tests/`                                                                | Codex                          | Prospective commit; 78 tests passing     | Canonicalization, malformed input, matched topology, privacy, ground-truth isolation, normalizer non-degeneracy, counterfactual isolation, symlink/path safety, and 20-cycle replay coverage. |
+| `apps/web`                                                              | Codex                          | Prospective commit; build passed         | Architecture-required localhost-only health shell with Next.js telemetry disabled. Not a product UI.                                                                                          |
+| P1A documentation and dependency inventory                              | Codex                          | Prospective commit; technically approved | Describes only observed P1A behavior, limitations, commands, dependencies, licenses, and audit exception.                                                                                     |
 
 Generated replay artifacts live only under ignored `.tekmerion/` state and are not proposed for commit.
 
@@ -126,6 +127,21 @@ K1 was subsequently human-approved and committed at `7fad2b81d893dddae168c163295
 - No dependency, lockfile, governing specification, held-out payload, model integration, patching path, or UI feature was added. The moderate PostCSS advisory remains temporarily accepted; high/critical production findings remain zero.
 - This evidence is human-reviewed and K2-approved. The atomic P2 commit is pending in this operation; held-out scenarios were neither implemented nor inspected, and P3 has not started.
 
+## P3A offline claim-compiler evidence
+
+- P3A adds an offline-first `packages/compiler` boundary with exact A01-A07, Q01-Q12, and R01-R10 registries; a bounded 12-symbol repository index; short numbered excerpts; canonical manifest and prompt construction; strict contracts; semantic/path validation; and fake, recorded, and live transports.
+- Candidate output cannot set verdicts, primary cost, tie breaks, source code, commands, thresholds, or approved obligation coverage. Deterministic code revalidates IDs, dependencies, mappings, path/symbol allowlists, required rejected alternatives, claims, provenance mode, and the recomputed manifest digest.
+- The trusted prompt is separate from explicitly delimited untrusted repository excerpts. Inputs exclude held-out payloads, synthesis ground truth/control-plane records, raw prompts, raw action manifests, Git secrets, and credentials.
+- Live transport is fixed to `gpt-5.6-sol` through the official OpenAI SDK Responses API, strict structured output, low reasoning, no tools, `store=false`, a 24,000-token ceiling, a 90-second timeout, and only one structural-validation retry. No request was made.
+- Recorded replay is fixed to `fixtures/model/claim-compiler-reviewed.json`, uses the same validators, and returns stable unavailable status `20` because no human-reviewed fixture exists.
+- Live output is restricted to ignored `.tekmerion/compiler/`, rejects symlinks and overwrite, and is labeled `live-candidate` / `pending-human-review`. The compiler provides no promotion path.
+- Exact `openai@6.48.0` (Apache-2.0) is scoped only to the compiler workspace. The lockfile adds the workspace and SDK; existing Zod satisfies the optional peer, so no additional required transitive runtime package was introduced.
+- `npm run test:compiler` passed 61 tests across ten files: strict contracts, registries, manifest/index bounds, semantic validation, path policy, prompt-injection handling, transport retry/error rules, privacy, package boundaries, live persistence, and CLI exit behavior.
+- `npm run compiler:validate` and `npm run compiler:index` passed with seven obligations, twelve probes, ten predicates, twelve symbols, twelve excerpts, and manifest digest `sha256:3e50178ecd703463cfac4a360a38a68135931253fefc0d684f00e3e525a97f69`.
+- The complete `npm run validate` passed under Node.js `24.15.0` / npm `11.12.1`, including 61 compiler tests, 141 unit tests, 53 integration tests, 13 privacy tests, 27 isolation tests, nine reproducibility tests, P1/P2 replay, build, secret scan, and expected public verifier status `20`.
+- `npm run scan:secrets` reported zero findings across 175 working-tree files and seven commits. `npm audit --omit=dev --audit-level=high` reported no high/critical production finding and the two existing moderate PostCSS findings.
+- No live candidate, recorded fixture, held-out result, PatchSpec, full-catalog selection certificate, EvidencePackage, screenshot, metric, credential, or Session ID was created. The P3A offline compiler is human-reviewed and approved; it is not model output.
+
 ## Privacy and isolation evidence
 
 - Baseline evidence retains only the four approved semantic attributes and no Q04/Q06 values.
@@ -141,6 +157,6 @@ K1 was subsequently human-approved and committed at `7fad2b81d893dddae168c163295
 
 ## Missing evidence and next gate
 
-A toy-universe selection certificate exists only as P1 implementation-validation evidence. No full-catalog proof-surface selection certificate, executable held-out result, `EvidencePackage`, model artifact, PatchSpec, screenshot, video, performance metric, or Session ID exists. GPT-5.6, P3, patch generation, ablation, performance work, and the full UI remain unimplemented.
+A toy-universe selection certificate exists only as P1 implementation-validation evidence. The P3A offline compiler exists, but no full-catalog proof-surface selection certificate, executable held-out result, `EvidencePackage`, live or recorded model artifact, PatchSpec, screenshot, video, performance metric, or Session ID exists. Patch generation, ablation, performance work, and the full UI remain unimplemented.
 
-The automated K2 candidate passes and human K2 approval is complete. Create only the exact authorized atomic P2 checkpoint, then stop without beginning P3.
+P3A offline validation and human review pass. Create the exact authorized atomic P3A checkpoint, then stop before P3B or any API request. A future live call and review remain a separate explicit human decision, with no automatic promotion.
