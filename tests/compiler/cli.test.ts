@@ -1,14 +1,18 @@
 import { spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { access, mkdtemp, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  CLAIM_COMPILER_OUTPUT_SCHEMA_VERSION,
+  COMPILER_PROVENANCE_SCHEMA_VERSION,
   CompilerError,
+  type CompilerTransport,
   OPENAI_MODEL,
+  PROMPT_TEMPLATE_VERSION,
   REQUEST_TIMEOUT_MILLISECONDS,
   buildCompilerInputManifest,
 } from "../../packages/compiler/src/index.ts";
@@ -17,6 +21,7 @@ import {
   formatLiveLifecycleEvent,
   runLiveCommand,
 } from "../../scripts/compiler-cli.ts";
+import { makeValidProposal } from "./helpers.ts";
 
 const workspaceRoot = process.cwd();
 
@@ -30,6 +35,38 @@ function run(command: string) {
       env: { ...process.env, OPENAI_API_KEY: "" },
     },
   );
+}
+
+function liveRejectedTransport(): CompilerTransport {
+  return {
+    mode: "live-candidate",
+    async compile({ manifest }) {
+      const proposal = makeValidProposal(manifest);
+      proposal.recommendedProbeIds.push("Q12");
+      return {
+        proposal,
+        provenance: {
+          schemaVersion: COMPILER_PROVENANCE_SCHEMA_VERSION,
+          requestedModel: OPENAI_MODEL,
+          returnedModel: OPENAI_MODEL,
+          responseId: "resp_cli_rejected",
+          timestamp: "2026-07-20T00:00:00.000Z",
+          tokenUsage: {
+            inputTokens: 1,
+            outputTokens: 1,
+            reasoningTokens: 0,
+            totalTokens: 2,
+          },
+          inputManifestDigest: manifest.inputManifestDigest,
+          outputSchemaVersion: CLAIM_COMPILER_OUTPUT_SCHEMA_VERSION,
+          promptTemplateVersion: PROMPT_TEMPLATE_VERSION,
+          mode: "live-candidate",
+          retryCount: 0,
+          reviewStatus: "pending-human-review",
+        },
+      };
+    },
+  };
 }
 
 describe("compiler CLI exit contracts", () => {
@@ -124,14 +161,210 @@ describe("compiler CLI exit contracts", () => {
     );
   });
 
+  it("leaves quarantine absent when --rejected-output is not supplied", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "tekmerion-no-quarantine-"));
+    const relativePath = ".tekmerion/compiler/candidate.json";
+    const rejectedRelativePath = ".tekmerion/compiler/rejected-proposal.json";
+    const writeArtifact = vi.fn();
+    const writeRejectedArtifact = vi.fn();
+    try {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      await expect(
+        runLiveCommand({
+          workspaceRoot: root,
+          relativePath,
+          manifest,
+          writeArtifact,
+          writeRejectedArtifact,
+          createTransport: () => liveRejectedTransport(),
+        }),
+      ).rejects.toMatchObject({
+        code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
+      });
+
+      expect(writeArtifact).not.toHaveBeenCalled();
+      expect(writeRejectedArtifact).not.toHaveBeenCalled();
+      await expect(
+        access(path.join(root, ...rejectedRelativePath.split("/"))),
+      ).rejects.toBeDefined();
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
+  it("writes quarantine only for an explicit structurally-valid semantic rejection", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "tekmerion-quarantine-"));
+    const relativePath = ".tekmerion/compiler/candidate.json";
+    const rejectedRelativePath = ".tekmerion/compiler/rejected-proposal.json";
+    const writeArtifact = vi.fn();
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("network must remain unused"));
+    try {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      await expect(
+        runLiveCommand({
+          workspaceRoot: root,
+          relativePath,
+          rejectedRelativePath,
+          manifest,
+          writeArtifact,
+          createTransport: () => liveRejectedTransport(),
+        }),
+      ).rejects.toMatchObject({
+        code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
+      });
+
+      expect(writeArtifact).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+      await expect(
+        access(path.join(root, ...relativePath.split("/"))),
+      ).rejects.toBeDefined();
+      const rejected = JSON.parse(
+        await readFile(
+          path.join(root, ...rejectedRelativePath.split("/")),
+          "utf8",
+        ),
+      ) as Record<string, unknown>;
+      expect(rejected).toMatchObject({
+        mode: "live-rejected",
+        reviewStatus: "rejected-by-policy",
+        responseId: "resp_cli_rejected",
+      });
+    } finally {
+      fetchSpy.mockRestore();
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
+  it("does not quarantine transport failures", async () => {
+    const root = await mkdtemp(
+      path.join(tmpdir(), "tekmerion-transport-failure-"),
+    );
+    const writeArtifact = vi.fn();
+    const writeRejectedArtifact = vi.fn();
+    try {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      await expect(
+        runLiveCommand({
+          workspaceRoot: root,
+          relativePath: ".tekmerion/compiler/candidate.json",
+          rejectedRelativePath: ".tekmerion/compiler/rejected-proposal.json",
+          manifest,
+          writeArtifact,
+          writeRejectedArtifact,
+          createTransport: () => ({
+            mode: "live-candidate",
+            async compile() {
+              throw new CompilerError({
+                code: "OPENAI_TIMEOUT",
+                message: "Synthetic timeout.",
+                recoveryAction: "No files are written.",
+              });
+            },
+          }),
+        }),
+      ).rejects.toMatchObject({ code: "OPENAI_TIMEOUT" });
+
+      expect(writeArtifact).not.toHaveBeenCalled();
+      expect(writeRejectedArtifact).not.toHaveBeenCalled();
+      await expect(access(path.join(root, ".tekmerion"))).rejects.toBeDefined();
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
+  it.each([
+    "OPENAI_AUTHENTICATION_FAILED",
+    "OPENAI_AUTHORIZATION_FAILED",
+    "OPENAI_QUOTA_EXCEEDED",
+    "OPENAI_SAFETY_REFUSAL",
+    "OPENAI_REQUEST_FAILED",
+  ] as const)("does not quarantine %s failures", async (code) => {
+    const root = await mkdtemp(
+      path.join(tmpdir(), "tekmerion-upstream-failure-"),
+    );
+    const writeArtifact = vi.fn();
+    const writeRejectedArtifact = vi.fn();
+    try {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      await expect(
+        runLiveCommand({
+          workspaceRoot: root,
+          relativePath: ".tekmerion/compiler/candidate.json",
+          rejectedRelativePath: ".tekmerion/compiler/rejected-proposal.json",
+          manifest,
+          writeArtifact,
+          writeRejectedArtifact,
+          createTransport: () => ({
+            mode: "live-candidate",
+            async compile() {
+              throw new CompilerError({
+                code,
+                message: "Synthetic upstream failure.",
+                recoveryAction: "No files are written.",
+              });
+            },
+          }),
+        }),
+      ).rejects.toMatchObject({ code });
+
+      expect(writeArtifact).not.toHaveBeenCalled();
+      expect(writeRejectedArtifact).not.toHaveBeenCalled();
+      await expect(access(path.join(root, ".tekmerion"))).rejects.toBeDefined();
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
+  it("does not quarantine a structurally invalid result", async () => {
+    const root = await mkdtemp(
+      path.join(tmpdir(), "tekmerion-structural-failure-"),
+    );
+    const writeArtifact = vi.fn();
+    const writeRejectedArtifact = vi.fn();
+    try {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      await expect(
+        runLiveCommand({
+          workspaceRoot: root,
+          relativePath: ".tekmerion/compiler/candidate.json",
+          rejectedRelativePath: ".tekmerion/compiler/rejected-proposal.json",
+          manifest,
+          writeArtifact,
+          writeRejectedArtifact,
+          createTransport: () => ({
+            mode: "live-candidate",
+            async compile() {
+              return {
+                proposal: { schemaVersion: "invalid" },
+                provenance: { mode: "live-candidate" },
+              };
+            },
+          }),
+        }),
+      ).rejects.toMatchObject({ code: "COMPILER_OUTPUT_INVALID" });
+
+      expect(writeArtifact).not.toHaveBeenCalled();
+      expect(writeRejectedArtifact).not.toHaveBeenCalled();
+      await expect(access(path.join(root, ".tekmerion"))).rejects.toBeDefined();
+    } finally {
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
   it("aborts on SIGINT with exit-class error and no partial candidate", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "tekmerion-live-sigint-"));
     const relativePath = ".tekmerion/compiler/interrupted.json";
     const target = path.join(root, ...relativePath.split("/"));
+    const rejectedRelativePath =
+      ".tekmerion/compiler/interrupted-rejected.json";
+    const rejectedTarget = path.join(root, ...rejectedRelativePath.split("/"));
     const signalSource = new EventEmitter() as EventEmitter &
       CompilerSignalSource;
     const lifecycle: string[] = [];
     const writeArtifact = vi.fn();
+    const writeRejectedArtifact = vi.fn();
     try {
       const manifest = await buildCompilerInputManifest(workspaceRoot);
       const assertion = expect(
@@ -139,9 +372,11 @@ describe("compiler CLI exit contracts", () => {
           workspaceRoot: root,
           relativePath,
           manifest,
+          rejectedRelativePath,
           signalSource,
           lifecycleWriter: (message) => lifecycle.push(message),
           writeArtifact,
+          writeRejectedArtifact,
           createTransport: ({ signal, lifecycleReporter }) => ({
             mode: "live-candidate" as const,
             async compile({ manifest: inputManifest }) {
@@ -182,6 +417,8 @@ describe("compiler CLI exit contracts", () => {
       await expect(access(target)).rejects.toBeDefined();
       expect(signalSource.listenerCount("SIGINT")).toBe(0);
       expect(lifecycle).toHaveLength(2);
+      expect(writeRejectedArtifact).not.toHaveBeenCalled();
+      await expect(access(rejectedTarget)).rejects.toBeDefined();
       expect(lifecycle[0]).toContain("COMPILER_LIVE_START");
       expect(lifecycle[1]).toBe(
         [

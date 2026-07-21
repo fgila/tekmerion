@@ -69,17 +69,23 @@ describe("claim compiler structural contracts", () => {
     expect(modelProposalSchema.safeParse(duplicate).success).toBe(false);
   });
 
-  it("accepts a proposal that recommends the complete candidate universe", async () => {
+  it("keeps the complete universe structurally valid but rejects negative controls semantically", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
     const proposal = makeAllCandidatesProposal(manifest);
 
     expect(modelProposalSchema.safeParse(proposal).success).toBe(true);
-    const output = await compileClaim({
-      manifest,
-      transport: new FakeCompilerTransport({ proposal: () => proposal }),
+    await expect(
+      compileClaim({
+        manifest,
+        transport: new FakeCompilerTransport({ proposal: () => proposal }),
+      }),
+    ).rejects.toMatchObject({
+      code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
+      semanticDiagnostics: expect.arrayContaining([
+        expect.objectContaining({ candidateId: "Q12" }),
+        expect.objectContaining({ candidateId: "R10" }),
+      ]),
     });
-    expect(output.candidateProbes).toHaveLength(12);
-    expect(output.candidatePredicates).toHaveLength(10);
   });
 
   it("normalizes fake transport schema failures to a stable code", async () => {

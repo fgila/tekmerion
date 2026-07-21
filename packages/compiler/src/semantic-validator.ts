@@ -12,21 +12,32 @@ import {
 } from "./contracts.ts";
 import { CompilerError } from "./errors.ts";
 import { OPENAI_MODEL } from "./registry.ts";
+import { type SemanticDiagnostic } from "./semantic-diagnostics.ts";
 
 function validateProvenance(
   output: ClaimCompilerOutput,
   manifest: CompilerInputManifest,
-  issues: string[],
+  diagnostics: SemanticDiagnostic[],
 ): void {
   const provenance = output.provenance;
   if (provenance.inputManifestDigest !== manifest.inputManifestDigest) {
-    issues.push("provenance inputManifestDigest does not match the input");
+    diagnostics.push({
+      ruleId: "PROVENANCE_INPUT_DIGEST_MISMATCH",
+      path: "/provenance/inputManifestDigest",
+      fieldClass: "provenance",
+      category: "provenance",
+    });
   }
   if (
     provenance.tokenUsage.totalTokens <
     provenance.tokenUsage.inputTokens + provenance.tokenUsage.outputTokens
   ) {
-    issues.push("provenance token usage totals are inconsistent");
+    diagnostics.push({
+      ruleId: "PROVENANCE_TOKEN_USAGE_INVALID",
+      path: "/provenance/tokenUsage/totalTokens",
+      fieldClass: "provenance",
+      category: "provenance",
+    });
   }
   if (provenance.mode === "synthetic-test") {
     if (
@@ -35,26 +46,46 @@ function validateProvenance(
       provenance.reviewStatus !== "not-applicable" ||
       !provenance.responseId.startsWith("synthetic:")
     ) {
-      issues.push("synthetic-test provenance is mislabeled");
+      diagnostics.push({
+        ruleId: "PROVENANCE_LABEL_INVALID",
+        path: "/provenance",
+        fieldClass: "provenance",
+        category: "provenance",
+      });
     }
   } else {
     if (
       provenance.requestedModel !== OPENAI_MODEL ||
       !/^gpt-5\.6(?:-|$)/u.test(provenance.returnedModel)
     ) {
-      issues.push("live/recorded provenance must identify a GPT-5.6 model");
+      diagnostics.push({
+        ruleId: "PROVENANCE_LABEL_INVALID",
+        path: "/provenance/returnedModel",
+        fieldClass: "provenance",
+        category: "provenance",
+      });
     }
     if (
       provenance.mode === "live-candidate" &&
       provenance.reviewStatus !== "pending-human-review"
     ) {
-      issues.push("live candidates must remain pending human review");
+      diagnostics.push({
+        ruleId: "PROVENANCE_LABEL_INVALID",
+        path: "/provenance/reviewStatus",
+        fieldClass: "provenance",
+        category: "provenance",
+      });
     }
     if (
       provenance.mode === "recorded-reviewed" &&
       provenance.reviewStatus !== "human-reviewed"
     ) {
-      issues.push("recorded artifacts must be human reviewed");
+      diagnostics.push({
+        ruleId: "PROVENANCE_LABEL_INVALID",
+        path: "/provenance/reviewStatus",
+        fieldClass: "provenance",
+        category: "provenance",
+      });
     }
   }
 }
@@ -103,20 +134,23 @@ export function validateClaimCompilerOutput(
     proposal: output.modelProposal,
     manifest,
   });
-  const issues: string[] = [];
+  const diagnostics: SemanticDiagnostic[] = [];
   if (canonicalJson(candidate) !== canonicalJson(expectedCandidate)) {
-    issues.push(
-      "ClaimCompilerOutput differs from deterministic proposal assembly",
-    );
+    diagnostics.push({
+      ruleId: "DETERMINISTIC_ASSEMBLY_MISMATCH",
+      path: "/",
+      fieldClass: "deterministic-output",
+      category: "deterministic-authority",
+    });
   }
-  validateProvenance(output, manifest, issues);
-  if (issues.length > 0) {
+  validateProvenance(output, manifest, diagnostics);
+  if (diagnostics.length > 0) {
     throw new CompilerError({
       code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
       message: "ClaimCompilerOutput violates local semantic policy.",
       recoveryAction:
         "Reject the artifact; only structural proposal errors receive one retry.",
-      details: [...new Set(issues)].slice(0, 20),
+      semanticDiagnostics: diagnostics,
     });
   }
   return output;

@@ -12,6 +12,7 @@ import {
   MAX_COMPILER_PROBES,
   MODEL_PROPOSAL_SCHEMA_VERSION,
   OPENAI_MODEL,
+  REJECTED_PROPOSAL_SCHEMA_VERSION,
   PROMPT_TEMPLATE_VERSION,
   SYMBOL_INDEX_SCHEMA_VERSION,
   codeMappingIds,
@@ -22,6 +23,7 @@ import {
   supportedEvaluatorIds,
   testIntentIds,
 } from "./registry.ts";
+import { semanticDiagnosticSchema } from "./semantic-diagnostics.ts";
 
 const boundedText = (maximum = 600) => z.string().min(1).max(maximum);
 const uniqueBoundedTextArray = (maximumItems: number, maximumText = 240) =>
@@ -449,3 +451,37 @@ export const compilerTransportProvenanceSchema = compilerProvenanceSchema
 export type CompilerTransportProvenance = z.infer<
   typeof compilerTransportProvenanceSchema
 >;
+
+export const rejectedProposalArtifactSchema = z
+  .object({
+    schemaVersion: z.literal(REJECTED_PROPOSAL_SCHEMA_VERSION),
+    proposal: modelProposalSchema.optional(),
+    requestedModel: z.literal(OPENAI_MODEL),
+    returnedModel: boundedText(120),
+    responseId: boundedText(160),
+    timestamp: z.string().datetime({ offset: true }),
+    tokenUsage: z
+      .object({
+        inputTokens: z.number().int().nonnegative(),
+        outputTokens: z.number().int().nonnegative(),
+        reasoningTokens: z.number().int().nonnegative(),
+        totalTokens: z.number().int().nonnegative(),
+      })
+      .strict(),
+    inputManifestDigest: semanticDigestSchema,
+    proposalSemanticDigest: semanticDigestSchema,
+    rejectionDiagnostics: z.array(semanticDiagnosticSchema).min(1).max(20),
+    mode: z.literal("live-rejected"),
+    reviewStatus: z.literal("rejected-by-policy"),
+  })
+  .strict();
+
+export type RejectedProposalArtifact = z.infer<
+  typeof rejectedProposalArtifactSchema
+>;
+
+export interface SemanticRejectionContext {
+  readonly proposal: ModelProposal;
+  readonly provenance: CompilerTransportProvenance;
+  readonly diagnostics: readonly z.infer<typeof semanticDiagnosticSchema>[];
+}

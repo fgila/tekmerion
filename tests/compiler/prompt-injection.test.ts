@@ -61,6 +61,16 @@ describe("compiler prompt-injection boundary", () => {
     expect(instructions).toContain("are recommendations");
     expect(instructions).toContain("human decisions");
     expect(instructions).toContain("Never emit raw paths or symbols");
+    expect(instructions).toContain("recommendationDisposition is eligible");
+    expect(instructions).toContain(
+      "Q12 is a prohibited negative-control probe",
+    );
+    expect(instructions).toContain(
+      "R10 is an advisory-only negative-control predicate",
+    );
+    expect(instructions).toContain(
+      "Explanatory rationale may discuss why raw prompts",
+    );
     expect(instructions).toContain("Do not emit");
     expect(instructions).toContain("verdict");
   });

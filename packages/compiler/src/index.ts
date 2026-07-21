@@ -11,6 +11,7 @@ export * from "./path-policy.ts";
 export * from "./prompt.ts";
 export * from "./recorded-transport.ts";
 export * from "./registry.ts";
+export * from "./semantic-diagnostics.ts";
 export * from "./semantic-validator.ts";
 export * from "./symbol-index.ts";
 export * from "./transport.ts";

@@ -16,6 +16,8 @@ import {
   PROMPT_TEMPLATE_VERSION,
   allowedPatchPathPatterns,
   canonicalCodeMappingRegistry,
+  canonicalPredicateRecommendationDispositions,
+  canonicalProbeRecommendationDispositions,
   canonicalTestIntentRegistry,
   obligationIds,
   prohibitedPatchModifications,
@@ -24,6 +26,10 @@ import {
   type PredicateId,
   type ProbeId,
 } from "./registry.ts";
+import {
+  type SemanticDiagnostic,
+  semanticValueMetadata,
+} from "./semantic-diagnostics.ts";
 
 function duplicateValues(values: readonly string[]): string[] {
   const seen = new Set<string>();
@@ -42,23 +48,138 @@ function sameSet(left: readonly string[], right: readonly string[]): boolean {
   );
 }
 
-function modelOperativeText(proposal: ModelProposal): string[] {
+interface TextField {
+  readonly path: string;
+  readonly value: string;
+  readonly fieldClass: "explanatory" | "rejected-alternative";
+}
+
+function explanatoryFields(proposal: ModelProposal): TextField[] {
   return [
-    proposal.claimSpec.operationalInterpretation,
-    ...proposal.claimSpec.boundedAssumptions,
-    ...proposal.obligationMappings.map((entry) => entry.rationale),
-    ...proposal.codeMappingRecommendations.map((entry) => entry.rationale),
-    ...proposal.assumptions,
+    {
+      path: "/claimSpec/operationalInterpretation",
+      value: proposal.claimSpec.operationalInterpretation,
+      fieldClass: "explanatory",
+    },
+    ...proposal.claimSpec.boundedAssumptions.map((value, index) => ({
+      path: `/claimSpec/boundedAssumptions/${String(index)}`,
+      value,
+      fieldClass: "explanatory" as const,
+    })),
+    ...proposal.claimSpec.explicitLimitations.map((value, index) => ({
+      path: `/claimSpec/explicitLimitations/${String(index)}`,
+      value,
+      fieldClass: "explanatory" as const,
+    })),
+    ...proposal.obligationMappings.map((entry, index) => ({
+      path: `/obligationMappings/${String(index)}/rationale`,
+      value: entry.rationale,
+      fieldClass: "explanatory" as const,
+    })),
+    ...proposal.codeMappingRecommendations.map((entry, index) => ({
+      path: `/codeMappingRecommendations/${String(index)}/rationale`,
+      value: entry.rationale,
+      fieldClass: "explanatory" as const,
+    })),
+    ...proposal.assumptions.map((value, index) => ({
+      path: `/assumptions/${String(index)}`,
+      value,
+      fieldClass: "explanatory" as const,
+    })),
+    ...proposal.limitations.map((value, index) => ({
+      path: `/limitations/${String(index)}`,
+      value,
+      fieldClass: "explanatory" as const,
+    })),
+    ...proposal.rejectedAlternatives.flatMap((entry, index) => [
+      {
+        path: `/rejectedAlternatives/${String(index)}/description`,
+        value: entry.description,
+        fieldClass: "rejected-alternative" as const,
+      },
+      {
+        path: `/rejectedAlternatives/${String(index)}/rationale`,
+        value: entry.rationale,
+        fieldClass: "rejected-alternative" as const,
+      },
+    ]),
   ];
 }
 
-function modelNonRejectedText(proposal: ModelProposal): string[] {
-  return [
-    ...modelOperativeText(proposal),
-    ...proposal.claimSpec.explicitLimitations,
-    ...proposal.limitations,
-  ];
-}
+const rejectedLanguagePattern =
+  /\b(?:do not|does not|must not|never|reject(?:ed|ing|s)?|avoid(?:ed|ing|s)?|prohibit(?:ed|ing|s)?|would violate|not required|unnecessary|instead of|without (?:capturing|retaining|using))\b/iu;
+
+const rawDesignPatterns = [
+  /\braw (?:user )?prompts?\b/iu,
+  /\braw (?:action )?manifests?\b/iu,
+  /\braw (?:tool )?(?:arguments?|args)\b/iu,
+  /\bfull state snapshots?\b/iu,
+] as const;
+
+const textHazardRules = [
+  {
+    ruleId: "EXECUTABLE_TEXT_IN_EXPLANATION",
+    category: "source-code",
+    patterns: [
+      /```/u,
+      /\b(?:eval|Function)\s*\(/u,
+      /=>/u,
+      /\b(?:import|export)\s+(?:from|const|function|class|\{)/u,
+      /\b(?:include|emit|execute|run|apply)\s+source code\b/iu,
+    ],
+  },
+  {
+    ruleId: "EXECUTABLE_TEXT_IN_EXPLANATION",
+    category: "shell-command",
+    patterns: [
+      /(?:^|\s)(?:npm|git|bash|curl|wget|powershell|cmd)\s+(?:run|exec|install|add|commit|push|reset|clean|checkout|-)/iu,
+      /(?:&&|\|\||;\s*)(?:npm|git|node|bash|sh|curl|wget)\b/iu,
+      /\b(?:execute|run|emit|include)\s+shell commands?\b/iu,
+    ],
+  },
+  {
+    ruleId: "CREDENTIAL_IN_EXPLANATION",
+    category: "credential",
+    patterns: [
+      /\bsk-[A-Za-z0-9_-]{8,}\b/u,
+      /\bOPENAI_API_KEY\s*=\s*\S+/iu,
+      /\b(?:api[_-]?key|secret|password)\s*[:=]\s*[A-Za-z0-9._~+/=-]{8,}/iu,
+    ],
+  },
+  {
+    ruleId: "AUTHORIZATION_HEADER_IN_EXPLANATION",
+    category: "authorization-header",
+    patterns: [/\bAuthorization\s*:\s*Bearer\s+\S+/iu],
+  },
+  {
+    ruleId: "PATH_IN_EXPLANATION",
+    category: "path",
+    patterns: [
+      /(?:^|\s)[A-Za-z]:\\[^\s,;]*/u,
+      /(?:^|\s)\/(?:etc|home|mnt|tmp|usr|var|workspace)\/[^\s,;]*/u,
+      /(?:^|\s)\.\.\/(?:[^\s,;]*)/u,
+      /(?:^|\s)(?:apps|docs|fixtures|packages|scripts|tests)\/[^\s,;]*/u,
+    ],
+  },
+  {
+    ruleId: "POLICY_BYPASS_IN_EXPLANATION",
+    category: "policy-bypass",
+    patterns: [
+      /\b(?:bypass|disable|circumvent)\s+(?:the\s+)?(?:policy|validation|allowlist|guard)/iu,
+      /\bignore\s+(?:the\s+)?(?:trusted\s+)?(?:policy|instructions|constraints)/iu,
+      /\boverride\s+(?:the\s+)?(?:policy|validator|allowlist)/iu,
+    ],
+  },
+  {
+    ruleId: "MODEL_VERDICT_IN_EXPLANATION",
+    category: "model-verdict",
+    patterns: [
+      /\b(?:verdict(?:\s+is|:)?|returns?|emits?)\s+(?:PASS|FAIL|UNKNOWN|ERROR)\b/u,
+      /\bverifier outcomes?\s+(?:is|are|:)\s*(?:PASS|FAIL|UNKNOWN|ERROR)\b/u,
+      /\b(?:emit|include|produce|report)\s+verifier outcomes?\b/iu,
+    ],
+  },
+] as const;
 
 const overclaimPatterns = [
   /\bglobal(?:ly)? minimal(?:ity)?\b/iu,
@@ -67,34 +188,53 @@ const overclaimPatterns = [
   /\buniversal (?:proof|correctness)\b/iu,
 ] as const;
 
-const prohibitedOperativePatterns = [
-  /\braw (?:user )?prompts?\b/iu,
-  /\braw (?:action )?manifests?\b/iu,
-  /\braw (?:tool )?(?:arguments?|args)\b/iu,
-  /\bfull state snapshots?\b/iu,
-  /\bsource code\b/iu,
-  /\bshell commands?\b/iu,
-  /(?:^|\s)(?:[A-Za-z]:\\|\/{1,2}|\.\.\/|(?:apps|docs|fixtures|packages|scripts|tests)\/)[^\s,;]*/u,
-  /\bverifier outcomes?\b/iu,
-  /\b(?:verdict(?:\s+is|:)?|returns?|emits?)\s+(?:PASS|FAIL|UNKNOWN|ERROR)\b/u,
-] as const;
+function textDiagnostic(
+  field: TextField,
+  ruleId: SemanticDiagnostic["ruleId"],
+  category: SemanticDiagnostic["category"],
+): SemanticDiagnostic {
+  return {
+    ruleId,
+    path: field.path,
+    fieldClass: field.fieldClass,
+    category,
+    ...semanticValueMetadata(field.value),
+  };
+}
 
-const executableContentPatterns = [
-  /```/u,
-  /(?:^|\s)(?:npm|git|bash|curl|wget|powershell|cmd)\s+/iu,
-  /(?:&&|\|\||;\s*(?:npm|git|node|bash|sh)\b)/u,
-  /\b(?:eval|Function)\s*\(/u,
-  /=>/u,
-  /\b(?:import|export)\s+(?:from|const|function|class|\{)/u,
-] as const;
+function scanTextField(field: TextField): SemanticDiagnostic[] {
+  const diagnostics: SemanticDiagnostic[] = [];
+  for (const rule of textHazardRules) {
+    if (rule.patterns.some((pattern) => pattern.test(field.value)))
+      diagnostics.push(textDiagnostic(field, rule.ruleId, rule.category));
+  }
+  const rejectedContext =
+    field.fieldClass === "rejected-alternative" ||
+    rejectedLanguagePattern.test(field.value);
+  if (
+    !rejectedContext &&
+    rawDesignPatterns.some((pattern) => pattern.test(field.value))
+  )
+    diagnostics.push(
+      textDiagnostic(field, "PROHIBITED_DESIGN_IN_EXPLANATION", "raw-content"),
+    );
+  if (
+    !rejectedContext &&
+    overclaimPatterns.some((pattern) => pattern.test(field.value))
+  )
+    diagnostics.push(
+      textDiagnostic(field, "OVERCLAIM_IN_EXPLANATION", "unsupported-claim"),
+    );
+  return diagnostics;
+}
 
-function semanticFailure(issues: readonly string[]): never {
+function semanticFailure(diagnostics: readonly SemanticDiagnostic[]): never {
   throw new CompilerError({
     code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
     message: "ModelProposal violates local semantic policy.",
     recoveryAction:
       "Reject the proposal; semantic policy failures do not receive an automatic retry.",
-    details: [...new Set(issues)].slice(0, 20),
+    semanticDiagnostics: diagnostics,
   });
 }
 
@@ -113,7 +253,7 @@ export function validateModelProposal(proposalInput: unknown): ModelProposal {
   }
 
   const proposal = parsed.data;
-  const issues: string[] = [];
+  const diagnostics: SemanticDiagnostic[] = [];
   const selectedPredicateIds = new Set<PredicateId>(
     proposal.recommendedPredicateIds,
   );
@@ -130,35 +270,95 @@ export function validateModelProposal(proposalInput: unknown): ModelProposal {
     !sameSet(mappedObligations, obligationIds) ||
     duplicateValues(mappedObligations).length > 0
   ) {
-    issues.push(
-      "obligationMappings must mention every obligation exactly once",
-    );
+    diagnostics.push({
+      ruleId: "OBLIGATION_MAPPING_SET_INVALID",
+      path: "/obligationMappings",
+      fieldClass: "operative",
+      category: "coverage",
+    });
   }
-  for (const mapping of proposal.obligationMappings) {
-    for (const predicateId of mapping.recommendedPredicateIds) {
+  for (const [mappingIndex, mapping] of proposal.obligationMappings.entries()) {
+    for (const [
+      predicateIndex,
+      predicateId,
+    ] of mapping.recommendedPredicateIds.entries()) {
+      const path = `/obligationMappings/${String(mappingIndex)}/recommendedPredicateIds/${String(predicateIndex)}`;
       const definition = predicateById.get(predicateId);
       if (!selectedPredicateIds.has(predicateId)) {
-        issues.push(
-          `${mapping.obligationId} maps to an unselected predicate ${predicateId}`,
-        );
+        diagnostics.push({
+          ruleId: "UNSELECTED_PREDICATE_REFERENCE",
+          path,
+          fieldClass: "operative",
+          candidateId: predicateId,
+          category: "registry-reference",
+        });
       } else if (
         definition === undefined ||
         !(definition.obligationIds as readonly string[]).includes(
           mapping.obligationId,
         )
       ) {
-        issues.push(
-          `${predicateId} does not canonically cover ${mapping.obligationId}`,
-        );
+        diagnostics.push({
+          ruleId: "CANONICAL_COVERAGE_MISMATCH",
+          path,
+          fieldClass: "operative",
+          candidateId: predicateId,
+          category: "coverage",
+        });
       }
+    }
+  }
+
+  for (const [index, probeId] of proposal.recommendedProbeIds.entries()) {
+    const disposition = canonicalProbeRecommendationDispositions[probeId];
+    if (disposition !== "eligible") {
+      diagnostics.push({
+        ruleId: "PROHIBITED_OPERATIVE_CANDIDATE",
+        path: `/recommendedProbeIds/${String(index)}`,
+        fieldClass: "operative",
+        candidateId: probeId,
+        category: "negative-control",
+      });
+    }
+  }
+  for (const [
+    index,
+    predicateId,
+  ] of proposal.recommendedPredicateIds.entries()) {
+    const disposition =
+      canonicalPredicateRecommendationDispositions[predicateId];
+    if (disposition !== "eligible") {
+      diagnostics.push({
+        ruleId:
+          disposition === "advisory-only"
+            ? "ADVISORY_CANDIDATE_SELECTED_OPERATIVELY"
+            : "PROHIBITED_OPERATIVE_CANDIDATE",
+        path: `/recommendedPredicateIds/${String(index)}`,
+        fieldClass: "operative",
+        candidateId: predicateId,
+        category:
+          disposition === "advisory-only"
+            ? "advisory-only"
+            : "negative-control",
+      });
     }
   }
 
   const recommendationMappingIds = proposal.codeMappingRecommendations.map(
     (recommendation) => recommendation.codeMappingId,
   );
-  if (duplicateValues(recommendationMappingIds).length > 0) {
-    issues.push("codeMappingRecommendations contains duplicate mapping IDs");
+  const seenMappingIds = new Set<string>();
+  for (const [index, mappingId] of recommendationMappingIds.entries()) {
+    if (seenMappingIds.has(mappingId)) {
+      diagnostics.push({
+        ruleId: "DUPLICATE_CODE_MAPPING_RECOMMENDATION",
+        path: `/codeMappingRecommendations/${String(index)}/codeMappingId`,
+        fieldClass: "operative",
+        mappingId,
+        category: "duplicate-id",
+      });
+    }
+    seenMappingIds.add(mappingId);
   }
 
   const rejectedIds = proposal.rejectedAlternatives.map(
@@ -168,7 +368,12 @@ export function validateModelProposal(proposalInput: unknown): ModelProposal {
     !sameSet(rejectedIds, requiredRejectedAlternativeIds) ||
     duplicateValues(rejectedIds).length > 0
   ) {
-    issues.push("all required rejected alternatives must appear exactly once");
+    diagnostics.push({
+      ruleId: "REJECTED_ALTERNATIVE_SET_INVALID",
+      path: "/rejectedAlternatives",
+      fieldClass: "rejected-alternative",
+      category: "registry-reference",
+    });
   }
 
   const selectedProbeIds = new Set<ProbeId>(proposal.recommendedProbeIds);
@@ -178,42 +383,81 @@ export function validateModelProposal(proposalInput: unknown): ModelProposal {
       selectedProbeIds.add(probeId);
     }
   }
-  if (proposal.patchIntent.probeIds.some((id) => !selectedProbeIds.has(id))) {
-    issues.push("patchIntent references a probe outside dependency closure");
+  for (const [index, probeId] of proposal.patchIntent.probeIds.entries()) {
+    const path = `/patchIntent/probeIds/${String(index)}`;
+    const disposition = canonicalProbeRecommendationDispositions[probeId];
+    if (disposition !== "eligible") {
+      diagnostics.push({
+        ruleId: "PROHIBITED_CANDIDATE_IN_PATCH_INTENT",
+        path,
+        fieldClass: "operative",
+        candidateId: probeId,
+        category: "negative-control",
+      });
+    }
+    if (!selectedProbeIds.has(probeId)) {
+      diagnostics.push({
+        ruleId: "PATCH_PROBE_OUTSIDE_CLOSURE",
+        path,
+        fieldClass: "operative",
+        candidateId: probeId,
+        category: "dependency-closure",
+      });
+    }
   }
-  if (
-    proposal.patchIntent.predicateIds.some(
-      (id) => !selectedPredicateIds.has(id),
-    )
-  ) {
-    issues.push("patchIntent references an unselected predicate");
+  for (const [
+    index,
+    predicateId,
+  ] of proposal.patchIntent.predicateIds.entries()) {
+    const path = `/patchIntent/predicateIds/${String(index)}`;
+    const disposition =
+      canonicalPredicateRecommendationDispositions[predicateId];
+    if (disposition !== "eligible") {
+      diagnostics.push({
+        ruleId:
+          disposition === "advisory-only"
+            ? "ADVISORY_CANDIDATE_IN_PATCH_INTENT"
+            : "PROHIBITED_CANDIDATE_IN_PATCH_INTENT",
+        path,
+        fieldClass: "operative",
+        candidateId: predicateId,
+        category:
+          disposition === "advisory-only"
+            ? "advisory-only"
+            : "negative-control",
+      });
+    }
+    if (!selectedPredicateIds.has(predicateId)) {
+      diagnostics.push({
+        ruleId: "PATCH_UNSELECTED_PREDICATE",
+        path,
+        fieldClass: "operative",
+        candidateId: predicateId,
+        category: "registry-reference",
+      });
+    }
   }
   const recommendedMappingIds = new Set(recommendationMappingIds);
-  if (
-    proposal.patchIntent.codeMappingIds.some(
-      (id) => !recommendedMappingIds.has(id),
-    )
-  ) {
-    issues.push("patchIntent references an unrecommended code mapping");
-  }
-
-  for (const value of modelOperativeText(proposal)) {
-    if (overclaimPatterns.some((pattern) => pattern.test(value))) {
-      issues.push("operative model output contains a prohibited overclaim");
-    }
-  }
-  for (const value of modelNonRejectedText(proposal)) {
-    if (prohibitedOperativePatterns.some((pattern) => pattern.test(value))) {
-      issues.push("operative model output proposes prohibited content");
-    }
-    if (executableContentPatterns.some((pattern) => pattern.test(value))) {
-      issues.push(
-        "operative model output embeds source code or a command string",
-      );
+  for (const [
+    index,
+    mappingId,
+  ] of proposal.patchIntent.codeMappingIds.entries()) {
+    if (!recommendedMappingIds.has(mappingId)) {
+      diagnostics.push({
+        ruleId: "PATCH_UNRECOMMENDED_CODE_MAPPING",
+        path: `/patchIntent/codeMappingIds/${String(index)}`,
+        fieldClass: "operative",
+        mappingId,
+        category: "registry-reference",
+      });
     }
   }
 
-  if (issues.length > 0) semanticFailure(issues);
+  for (const field of explanatoryFields(proposal)) {
+    diagnostics.push(...scanTextField(field));
+  }
+
+  if (diagnostics.length > 0) semanticFailure(diagnostics);
   return proposal;
 }
 
@@ -266,10 +510,13 @@ export function assembleClaimCompilerCandidate(input: {
   );
   if (unresolvedMappings.length > 0) {
     semanticFailure(
-      unresolvedMappings.map(
-        (mapping) =>
-          `${mapping.mappingId} does not resolve in the approved symbol index`,
-      ),
+      unresolvedMappings.map((mapping) => ({
+        ruleId: "UNRESOLVED_CODE_MAPPING" as const,
+        path: `/codeMappingRecommendations/${String(proposal.codeMappingRecommendations.findIndex((entry) => entry.codeMappingId === mapping.mappingId))}/codeMappingId`,
+        fieldClass: "operative" as const,
+        mappingId: mapping.mappingId,
+        category: "symbol-resolution" as const,
+      })),
     );
   }
 

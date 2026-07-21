@@ -159,10 +159,10 @@ The first live request is a separate P3B human action. After manually loading th
 
 ```bash
 source ~/.config/tekmerion/openai.env
-npm run compiler:live -- --output .tekmerion/compiler/live-candidate.json
+npm run compiler:live -- --output .tekmerion/compiler/live-candidate.json --rejected-output .tekmerion/compiler/rejected-proposal.json
 ```
 
-Live mode reads `OPENAI_API_KEY` only from `process.env`, prints only sanitized provenance, writes once to the ignored candidate path, keeps review status `pending-human-review`, and never promotes the artifact automatically. Judges and replay do not run `compiler:live` and require no key.
+Live mode reads `OPENAI_API_KEY` only from `process.env`, prints only sanitized provenance, writes a validated candidate once to the ignored candidate path, keeps review status `pending-human-review`, and never promotes an artifact automatically. The optional `--rejected-output` path is used only for a structurally valid proposal rejected by local semantic policy; it is atomic, no-overwrite, ignored, labeled `live-rejected`, and cannot be replayed as a recorded artifact. Judges and replay do not run `compiler:live` and require no key.
 
 The architecture-required web package currently exposes only a health shell. It is not the judge experience or full product UI.
 

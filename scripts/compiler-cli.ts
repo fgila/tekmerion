@@ -13,14 +13,17 @@ import {
   buildCompilerInputManifest,
   buildCompilerPrompt,
   compileClaim,
+  assertLiveCandidateOutputPath,
   serializeCompilerError,
   writeLiveCandidateArtifact,
+  writeRejectedProposalArtifact,
 } from "@tekmerion/compiler";
 
 function argumentValue(name: string): string | undefined {
   const index = process.argv.indexOf(name);
   if (index < 0) return undefined;
-  return process.argv[index + 1];
+  const value = process.argv[index + 1];
+  return value?.startsWith("--") === true ? undefined : value;
 }
 
 function print(value: unknown): void {
@@ -74,14 +77,21 @@ interface LiveTransportOptions {
 export async function runLiveCommand(input: {
   readonly workspaceRoot: string;
   readonly relativePath: string;
+  readonly rejectedRelativePath?: string;
   readonly manifest: CompilerInputManifest;
   readonly signalSource?: CompilerSignalSource;
   readonly createTransport?: (
     options: LiveTransportOptions,
   ) => CompilerTransport;
   readonly writeArtifact?: typeof writeLiveCandidateArtifact;
+  readonly writeRejectedArtifact?: typeof writeRejectedProposalArtifact;
   readonly lifecycleWriter?: (message: string) => void;
 }): Promise<ClaimCompilerOutput> {
+  assertLiveCandidateOutputPath(input.relativePath);
+  const rejectedRelativePath = input.rejectedRelativePath;
+  if (rejectedRelativePath !== undefined) {
+    assertLiveCandidateOutputPath(rejectedRelativePath);
+  }
   const signalSource = input.signalSource ?? process;
   const controller = new AbortController();
   let interrupted = false;
@@ -107,6 +117,20 @@ export async function runLiveCommand(input: {
               ((message: string) => process.stderr.write(`${message}\n`))
             )(formatLiveLifecycleEvent(event)),
         }),
+        ...(rejectedRelativePath === undefined
+          ? {}
+          : {
+              onSemanticRejection: async (context) => {
+                if (interrupted) return;
+                await (
+                  input.writeRejectedArtifact ?? writeRejectedProposalArtifact
+                )({
+                  workspaceRoot: input.workspaceRoot,
+                  relativePath: rejectedRelativePath,
+                  context,
+                });
+              },
+            }),
       });
     } catch (error) {
       if (
@@ -224,9 +248,22 @@ async function main(): Promise<void> {
         recoveryAction: "Use --output .tekmerion/compiler/live-candidate.json.",
       });
     }
+    const rejectedRelativePath = argumentValue("--rejected-output");
+    if (
+      process.argv.includes("--rejected-output") &&
+      rejectedRelativePath === undefined
+    ) {
+      throw new CompilerError({
+        code: "LIVE_OUTPUT_PATH_REJECTED",
+        message: "--rejected-output requires an ignored JSON path.",
+        recoveryAction:
+          "Use --rejected-output .tekmerion/compiler/rejected-proposal.json.",
+      });
+    }
     const output = await runLiveCommand({
       workspaceRoot,
       relativePath,
+      ...(rejectedRelativePath === undefined ? {} : { rejectedRelativePath }),
       manifest,
     });
     print({

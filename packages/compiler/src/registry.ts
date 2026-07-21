@@ -9,7 +9,7 @@ export const COMPILER_PROVENANCE_SCHEMA_VERSION =
 export const SYMBOL_INDEX_SCHEMA_VERSION =
   "tekmerion.compiler-symbol-index/1.0" as const;
 export const PROMPT_TEMPLATE_VERSION =
-  "tekmerion.claim-compiler-prompt/1.1" as const;
+  "tekmerion.claim-compiler-prompt/1.2" as const;
 export const FORMAL_MODEL_VERSION = "1.0" as const;
 export const CLAIM_ID = "tekmerion.hero-approval-bound-execution/1.0" as const;
 export const HERO_GUARANTEE =
@@ -20,6 +20,8 @@ export const MAX_COMPILER_PREDICATES = 12 as const;
 export const MAX_COMPILER_MAPPINGS = 40 as const;
 export const MAX_OUTPUT_TOKENS = 24_000 as const;
 export const REQUEST_TIMEOUT_MILLISECONDS = 90_000 as const;
+export const REJECTED_PROPOSAL_SCHEMA_VERSION =
+  "tekmerion.rejected-proposal/1.0" as const;
 
 export const obligationIds = [
   "A01",
@@ -140,6 +142,27 @@ export const canonicalProbeRegistry = Object.freeze([
   },
 ] as const);
 
+export const recommendationDispositions = [
+  "eligible",
+  "advisory-only",
+  "prohibited-for-operative-selection",
+] as const;
+
+export const canonicalProbeRecommendationDispositions = Object.freeze({
+  Q01: "eligible",
+  Q02: "eligible",
+  Q03: "eligible",
+  Q04: "eligible",
+  Q05: "eligible",
+  Q06: "eligible",
+  Q07: "eligible",
+  Q08: "eligible",
+  Q09: "eligible",
+  Q10: "eligible",
+  Q11: "eligible",
+  Q12: "prohibited-for-operative-selection",
+} as const satisfies Record<ProbeId, RecommendationDisposition>);
+
 export const supportedEvaluatorIds = [
   "approval_id_equal",
   "session_nonce_equal",
@@ -238,6 +261,19 @@ export const canonicalPredicateRegistry = Object.freeze([
     obligationIds: [],
   },
 ] as const);
+
+export const canonicalPredicateRecommendationDispositions = Object.freeze({
+  R01: "eligible",
+  R02: "eligible",
+  R03: "eligible",
+  R04: "eligible",
+  R05: "eligible",
+  R06: "eligible",
+  R07: "eligible",
+  R08: "eligible",
+  R09: "eligible",
+  R10: "advisory-only",
+} as const satisfies Record<PredicateId, RecommendationDisposition>);
 
 export const codeMappingIds = [
   "M01",
@@ -364,3 +400,5 @@ export type PredicateId = (typeof predicateIds)[number];
 export type SupportedEvaluatorId = (typeof supportedEvaluatorIds)[number];
 export type CodeMappingId = (typeof codeMappingIds)[number];
 export type TestIntentId = (typeof testIntentIds)[number];
+export type RecommendationDisposition =
+  (typeof recommendationDispositions)[number];

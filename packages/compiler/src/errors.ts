@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  semanticDiagnosticSchema,
+  type SemanticDiagnostic,
+} from "./semantic-diagnostics.ts";
+
 export const compilerErrorCodes = [
   "COMPILER_INPUT_INVALID",
   "COMPILER_OUTPUT_INVALID",
@@ -24,6 +29,7 @@ export const compilerErrorCodes = [
   "STRUCTURAL_RETRY_EXHAUSTED",
   "LIVE_OUTPUT_PATH_REJECTED",
   "LIVE_OUTPUT_WRITE_FAILED",
+  "REJECTED_OUTPUT_WRITE_FAILED",
 ] as const;
 
 export const compilerErrorCodeSchema = z.enum(compilerErrorCodes);
@@ -47,12 +53,14 @@ export class CompilerError extends Error {
   readonly code: CompilerErrorCode;
   readonly recoveryAction: string;
   readonly details: readonly string[];
+  readonly semanticDiagnostics: readonly SemanticDiagnostic[];
 
   constructor(input: {
     readonly code: CompilerErrorCode;
     readonly message: string;
     readonly recoveryAction: string;
     readonly details?: readonly string[];
+    readonly semanticDiagnostics?: readonly SemanticDiagnostic[];
     readonly cause?: unknown;
   }) {
     super(redactSensitiveText(input.message), { cause: input.cause });
@@ -61,6 +69,11 @@ export class CompilerError extends Error {
     this.recoveryAction = redactSensitiveText(input.recoveryAction);
     this.details = Object.freeze(
       (input.details ?? []).slice(0, 20).map(redactSensitiveText),
+    );
+    this.semanticDiagnostics = Object.freeze(
+      (input.semanticDiagnostics ?? [])
+        .slice(0, 20)
+        .map((diagnostic) => semanticDiagnosticSchema.parse(diagnostic)),
     );
   }
 }
@@ -81,6 +94,7 @@ export function serializeCompilerError(error: unknown): {
   readonly message: string;
   readonly recoveryAction: string;
   readonly details: readonly string[];
+  readonly semanticDiagnostics: readonly SemanticDiagnostic[];
 } {
   const compilerError = asCompilerError(error);
   return {
@@ -88,5 +102,6 @@ export function serializeCompilerError(error: unknown): {
     message: compilerError.message,
     recoveryAction: compilerError.recoveryAction,
     details: compilerError.details,
+    semanticDiagnostics: compilerError.semanticDiagnostics,
   };
 }

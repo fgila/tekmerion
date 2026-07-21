@@ -31,8 +31,14 @@ async function expectDeterministicMismatch(
   ).toThrowError(
     expect.objectContaining({
       code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
-      details: expect.arrayContaining([
-        "ClaimCompilerOutput differs from deterministic proposal assembly",
+      details: [],
+      semanticDiagnostics: expect.arrayContaining([
+        {
+          ruleId: "DETERMINISTIC_ASSEMBLY_MISMATCH",
+          path: "/",
+          fieldClass: "deterministic-output",
+          category: "deterministic-authority",
+        },
       ]),
     }),
   );
