@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TEKMERION - Guided approval-bound demo",
+  title: "TEKMERION - Proof Surface Compiler Workbench",
   description:
-    "A five-step no-key demonstration of evidence compilation and deterministic action-equivalence verification.",
+    "Compile operational guarantees into bounded evidence and deterministic relationships in a recorded no-key workbench.",
 };
 
 export default function RootLayout({

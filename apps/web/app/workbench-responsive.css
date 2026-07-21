@@ -1,0 +1,488 @@
+@media (min-width: 1700px) {
+  .obligation-item {
+    min-height: 7.2rem;
+  }
+
+  .repository-map__step > article {
+    min-height: 8.4rem;
+  }
+}
+
+@media (max-width: 1400px) {
+  .compiler-workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .pipeline-rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pipeline-rail ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pipeline-step {
+    min-height: 4.8rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .pipeline-step:last-child {
+    border-right: 0;
+  }
+
+  .pipeline-step.is-active {
+    box-shadow: inset 0 -3px var(--lime);
+  }
+
+  .obligation-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .obligation-item {
+    min-height: 6.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .obligation-item:nth-child(4) {
+    border-right: 0;
+  }
+
+  .obligation-item:nth-child(n + 5) {
+    border-bottom: 0;
+  }
+
+  .graph-row {
+    grid-template-columns:
+      minmax(9rem, 0.8fr) auto minmax(12rem, 1.2fr)
+      auto minmax(9rem, 0.8fr);
+  }
+
+  .repository-map__flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .repository-map__step:nth-child(3) {
+    border-right: 0;
+  }
+
+  .repository-map__step:nth-child(-n + 3) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .repository-map__step > b {
+    display: none;
+  }
+
+  .patch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    align-items: start;
+    min-height: auto;
+  }
+
+  .status-legend {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .status-legend__item:nth-child(2) {
+    border-right: 0;
+  }
+
+  .status-legend__item:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .launch-console__input,
+  .launch-console__output,
+  .stage-intro {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .launch-console__pipeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pipeline-token {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pipeline-token:nth-child(4) {
+    border-right: 0;
+  }
+
+  .pipeline-token:nth-child(n + 5) {
+    border-bottom: 0;
+  }
+
+  .pipeline-token::after {
+    display: none;
+  }
+
+  .two-column,
+  .slice-comparison,
+  .before-after,
+  .reference-execution__body,
+  .provenance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .graph-arrow {
+    transform: rotate(-90deg);
+    text-align: center;
+  }
+
+  .model-authority,
+  .hero-result {
+    grid-template-columns: 1fr;
+  }
+
+  .selector-panel > header,
+  .repository-map > header,
+  .reference-execution > header {
+    align-items: start;
+  }
+
+  .selector-metrics {
+    flex: 0 0 auto;
+  }
+
+  .mechanics-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mechanics-list li:nth-child(3n) {
+    border-right: 1px solid var(--line);
+  }
+
+  .mechanics-list li:nth-child(even) {
+    border-right: 0;
+  }
+
+  .provenance-grid > dl:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .limitations {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .limitations li:nth-child(2) {
+    border-right: 0;
+  }
+
+  .limitations li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 720px) {
+  .masthead {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .mode-label {
+    line-height: 1.35;
+  }
+
+  main {
+    padding-inline: 0.75rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 10vw, 3.1rem);
+  }
+
+  .pipeline-rail ol {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pipeline-step {
+    min-height: 4.3rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pipeline-step:nth-child(even) {
+    border-right: 0;
+  }
+
+  .pipeline-step:nth-child(n + 3) {
+    border-bottom: 0;
+  }
+
+  .workbench-stage__heading {
+    display: grid;
+    align-items: start;
+  }
+
+  .workbench-stage__heading h2 {
+    text-align: left;
+  }
+
+  .launch-console__pipeline,
+  .obligation-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pipeline-token:nth-child(even),
+  .obligation-item:nth-child(even) {
+    border-right: 0;
+  }
+
+  .pipeline-token:nth-child(n + 5),
+  .obligation-item:nth-child(n + 5) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pipeline-token:last-child,
+  .obligation-item:last-child {
+    border-bottom: 0;
+  }
+
+  .authority-boundary,
+  .not-evaluated {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-chain {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .proof-chain > b {
+    text-align: center;
+    transform: rotate(90deg);
+  }
+
+  .selector-panel > header,
+  .repository-map > header,
+  .diff-panel > header,
+  .reference-execution > header,
+  .evidence-state > header {
+    display: grid;
+    align-items: start;
+  }
+
+  .selector-metrics {
+    width: 100%;
+  }
+
+  .selector-metrics span {
+    min-width: 0;
+    flex: 1 1 0;
+    text-align: left;
+  }
+
+  .mapping-panel li {
+    grid-template-columns: 1fr;
+  }
+
+  .repository-map__flow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .repository-map__step:nth-child(3) {
+    border-right: 1px solid var(--line);
+  }
+
+  .repository-map__step:nth-child(even) {
+    border-right: 0;
+  }
+
+  .repository-map__step {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .repository-map__step:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .execution-boundary {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .execution-boundary b {
+    transform: rotate(90deg);
+    text-align: center;
+  }
+
+  .baseline-runs,
+  .selected-runs {
+    grid-template-columns: 1fr;
+  }
+
+  .baseline-runs article,
+  .selected-run {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .baseline-runs article:last-child,
+  .selected-run:last-child {
+    border-bottom: 0;
+  }
+
+  .page-footer {
+    display: grid;
+  }
+}
+
+@media (max-width: 440px) {
+  .masthead,
+  .page-footer {
+    padding-inline: 0.75rem;
+  }
+
+  .status-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .status-legend__item {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .status-legend__item:last-child {
+    border-bottom: 0;
+  }
+
+  .brand small,
+  .mode-label,
+  .console-kicker,
+  .status-badge,
+  .status-legend__item p,
+  .pipeline-step strong,
+  .pipeline-step small,
+  .pipeline-token span,
+  .pipeline-token strong,
+  .launch-console__wedge,
+  .stage-intro p,
+  .obligation-item > span,
+  .obligation-item strong,
+  .obligation-item small,
+  .authority-boundary,
+  .graph-node > span,
+  .graph-node strong,
+  .graph-node small,
+  .mapping-panel,
+  .rejected-panel,
+  .model-authority,
+  .slice-panel,
+  .selector-panel,
+  .technical-details,
+  .not-evaluated,
+  .repository-map,
+  .diff-panel,
+  .materialization-provenance,
+  .reference-execution,
+  .evidence-state,
+  .verifier-authority,
+  .hero-result,
+  .provenance-details,
+  .page-footer {
+    font-size: 0.875rem;
+  }
+
+  .launch-console,
+  .stage-layout,
+  .stage-stack {
+    padding: 0.55rem;
+  }
+
+  .launch-console__input {
+    padding: 0.7rem;
+  }
+
+  .launch-console blockquote {
+    font-size: 1rem;
+  }
+
+  .launch-console__pipeline,
+  .obligation-grid,
+  .repository-map__flow {
+    grid-template-columns: 1fr;
+  }
+
+  .pipeline-token,
+  .obligation-item,
+  .repository-map__step {
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pipeline-token:last-child,
+  .obligation-item:last-child,
+  .repository-map__step:last-child {
+    border-bottom: 0;
+  }
+
+  .candidate-span,
+  .mechanics-list,
+  .limitations {
+    grid-template-columns: 1fr;
+  }
+
+  .candidate-span span {
+    min-height: 2.75rem;
+  }
+
+  .mechanics-list li,
+  .limitations li {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mechanics-list li:last-child,
+  .limitations li:last-child {
+    border-bottom: 0;
+  }
+
+  .selector-metrics {
+    display: grid;
+  }
+
+  .primary-action {
+    min-height: 44px;
+    margin-inline: 0.55rem;
+  }
+
+  .table-scroll table {
+    min-width: 42rem;
+  }
+
+  .technical-details dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

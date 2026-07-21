@@ -68,6 +68,14 @@ function mapCandidate(entry: unknown, index: number) {
       "candidate/purpose",
     ),
     obligations: textList(candidate.obligationIds, "candidate/obligations"),
+    requiredProbeIds:
+      candidate.requiredProbeIds === undefined
+        ? []
+        : textList(candidate.requiredProbeIds, "candidate/required-probes"),
+    codeMappingIds:
+      candidate.codeMappingIds === undefined
+        ? []
+        : textList(candidate.codeMappingIds, "candidate/code-mappings"),
   };
 }
 
@@ -77,7 +85,45 @@ function mapCodeMapping(entry: unknown, index: number) {
     id: string(mapping.mappingId, "mapping/id"),
     path: string(mapping.path, "mapping/path"),
     symbol: string(mapping.symbol, "mapping/symbol"),
+    semanticRole: string(mapping.semanticRole, "mapping/semantic-role"),
+    boundary: string(
+      mapping.intendedInstrumentationBoundary,
+      "mapping/boundary",
+    ),
   };
+}
+
+function mapObligationMapping(entry: unknown, index: number) {
+  const mapping = record(entry, `obligation-mapping/${String(index)}`);
+  return {
+    obligationId: string(mapping.obligationId, "obligation-mapping/id"),
+    predicateIds: textList(
+      mapping.predicateIds,
+      "obligation-mapping/predicates",
+    ),
+  };
+}
+
+function mapRejectedAlternative(entry: unknown, index: number) {
+  const alternative = record(entry, `rejected/${String(index)}`);
+  return {
+    id: string(alternative.alternativeId, "rejected/id"),
+    description: string(alternative.description, "rejected/description"),
+  };
+}
+
+function patchExcerpt(patchText: string): string {
+  const lines = patchText.split("\n");
+  const header = lines.slice(0, 6);
+  const annotationIndex = lines.findIndex((line) =>
+    line.includes("export const R05_COVERAGE_ANNOTATION"),
+  );
+  if (annotationIndex < 0) throw new Error("JUDGE_PATCH_EXCERPT_NOT_FOUND");
+  return [
+    ...header,
+    "@@ recorded excerpt @@",
+    ...lines.slice(annotationIndex, annotationIndex + 13),
+  ].join("\n");
 }
 
 function traceRows(traceValue: unknown) {
@@ -106,7 +152,12 @@ export interface JudgeReplayData {
     readonly probes: readonly ReturnType<typeof mapCandidate>[];
     readonly predicates: readonly ReturnType<typeof mapCandidate>[];
     readonly mappings: readonly ReturnType<typeof mapCodeMapping>[];
-    readonly rejectedAlternatives: readonly string[];
+    readonly obligationMappings: readonly ReturnType<
+      typeof mapObligationMapping
+    >[];
+    readonly rejectedAlternatives: readonly ReturnType<
+      typeof mapRejectedAlternative
+    >[];
     readonly requestedModel: string;
     readonly returnedModel: string;
     readonly responseId: string;
@@ -126,6 +177,17 @@ export interface JudgeReplayData {
     readonly compliantReason: string;
     readonly ff01Reason: string;
   };
+  readonly selector: {
+    readonly scope: string;
+    readonly candidatePredicateCount: number;
+    readonly candidateProbeCount: number;
+    readonly consideredSubsets: number;
+    readonly sufficientSurfaceCount: number;
+    readonly optimalClassCount: number;
+    readonly dependencyClosure: readonly string[];
+    readonly representativePredicateIds: readonly string[];
+    readonly representativeProbeIds: readonly string[];
+  };
   readonly catalog: {
     readonly pairCount: number;
     readonly executionCount: number;
@@ -134,6 +196,7 @@ export interface JudgeReplayData {
   };
   readonly patch: {
     readonly text: string;
+    readonly excerpt: string;
     readonly checksum: string;
     readonly fromCommit: string;
     readonly toCommit: string;
@@ -142,6 +205,14 @@ export interface JudgeReplayData {
     readonly insertions: number;
     readonly deletions: number;
     readonly provenance: string;
+  };
+  readonly sources: {
+    readonly compiler: string;
+    readonly p1: string;
+    readonly baseline: string;
+    readonly catalog: string;
+    readonly patch: string;
+    readonly patchMetadata: string;
   };
 }
 
@@ -165,15 +236,57 @@ export function loadJudgeReplayData(): JudgeReplayData {
   const rejectedAlternatives = array(
     compiler.rejectedAlternatives,
     "compiler/rejectedAlternatives",
-  ).map((entry, index) =>
-    string(
-      record(entry, `rejected/${String(index)}`).description,
-      "rejected/description",
-    ),
-  );
+  ).map(mapRejectedAlternative);
+  const obligationMappings = array(
+    compiler.obligationMappings,
+    "compiler/obligationMappings",
+  ).map(mapObligationMapping);
 
   const p1 = record(readJson(root, p1Path), "p1");
   literal(p1.schemaVersion, "tekmerion.p1-vertical-slice/1.0", "p1/schema");
+  const toyOracle = record(p1.toyOracle, "p1/toy-oracle");
+  literal(
+    toyOracle.scope,
+    "toy-universe-implementation-validation-only",
+    "p1/toy-oracle/scope",
+  );
+  const selectorCertificate = record(
+    toyOracle.selectionCertificate,
+    "p1/toy-oracle/certificate",
+  );
+  const candidatePredicateCount = number(
+    toyOracle.candidatePredicateCount,
+    "p1/toy-oracle/predicates",
+  );
+  const candidateProbeCount = number(
+    toyOracle.candidateProbeCount,
+    "p1/toy-oracle/probes",
+  );
+  const consideredSubsets = number(
+    selectorCertificate.consideredPredicateSubsets,
+    "p1/toy-oracle/subsets",
+  );
+  const sufficientSurfaceCount = number(
+    selectorCertificate.sufficientSurfaceCount,
+    "p1/toy-oracle/sufficient",
+  );
+  const optimalClass = array(
+    selectorCertificate.optimalClass,
+    "p1/toy-oracle/optimal-class",
+  );
+  if (
+    candidatePredicateCount !== 3 ||
+    candidateProbeCount !== 3 ||
+    consideredSubsets !== 8 ||
+    sufficientSurfaceCount !== 6 ||
+    optimalClass.length !== 2
+  ) {
+    throw new Error("JUDGE_TOY_SELECTOR_COUNTS_MISMATCH");
+  }
+  const representative = record(
+    toyOracle.representative,
+    "p1/toy-oracle/representative",
+  );
   const baseline = record(p1.baseline, "p1/baseline");
   const baselineAssessment = record(
     baseline.assessment,
@@ -310,6 +423,7 @@ export function loadJudgeReplayData(): JudgeReplayData {
       mappings: array(compiler.codeMappings, "compiler/mappings").map(
         mapCodeMapping,
       ),
+      obligationMappings,
       rejectedAlternatives,
       requestedModel: string(
         provenance.requestedModel,
@@ -342,6 +456,26 @@ export function loadJudgeReplayData(): JudgeReplayData {
       ),
       ff01Reason: string(ff01A04.reasonCode, "selected/ff01/reason"),
     },
+    selector: {
+      scope: string(toyOracle.scope, "selector/scope"),
+      candidatePredicateCount,
+      candidateProbeCount,
+      consideredSubsets,
+      sufficientSurfaceCount,
+      optimalClassCount: optimalClass.length,
+      dependencyClosure: textList(
+        toyOracle.dependencyClosure,
+        "selector/closure",
+      ),
+      representativePredicateIds: textList(
+        representative.predicateIds,
+        "selector/predicates",
+      ),
+      representativeProbeIds: textList(
+        representative.probeIds,
+        "selector/probes",
+      ),
+    },
     catalog: {
       pairCount,
       executionCount,
@@ -350,6 +484,7 @@ export function loadJudgeReplayData(): JudgeReplayData {
     },
     patch: {
       text: patchText,
+      excerpt: patchExcerpt(patchText),
       checksum,
       fromCommit: string(patchMetadata.fromCommit, "patch/from"),
       toCommit: string(patchMetadata.toCommit, "patch/to"),
@@ -358,6 +493,14 @@ export function loadJudgeReplayData(): JudgeReplayData {
       insertions: number(statistics.insertions, "patch/insertions"),
       deletions: number(statistics.deletions, "patch/deletions"),
       provenance: "Codex-materialized · human-reviewed",
+    },
+    sources: {
+      compiler: compilerPath,
+      p1: p1Path,
+      baseline: baselinePath,
+      catalog: catalogPath,
+      patch: patchPath,
+      patchMetadata: patchMetadataPath,
     },
   };
 }

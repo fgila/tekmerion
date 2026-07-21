@@ -6,26 +6,29 @@ import { validateJudgeFixtures } from "./judge-lib.ts";
 const port = 31_27;
 const baseUrl = "http://127.0.0.1:" + String(port);
 const requiredText = [
-  "LOCAL REPLAY",
-  "Can your system prove it executed what a human approved?",
-  "This demo fully validates action equivalence:",
-  "Run two worlds",
-  "Inspect current logs",
-  "Compile missing evidence",
-  "Review the Codex patch",
-  "Re-run verification",
-  "HUMAN APPROVED",
-  "version 1.4.2",
-  "version 1.4.3",
-  "CURRENT LOGS CANNOT TELL",
-  "GPT-5.6 proposes the evidence. It does not issue the verdict.",
-  "EXECUTION MATCHES APPROVAL",
-  "EXECUTION DIFFERS FROM APPROVAL",
-  "EVIDENCE COULD NOT BE EVALUATED",
-  "NOT FULLY VALIDATED IN THIS MVP",
-  "UNTESTABLE WITH CURRENT EVIDENCE",
-  "recorded-reviewed",
-  "Codex-materialized",
+  "TEKMERION",
+  "PROOF SURFACE COMPILER",
+  "Compile an operational guarantee into evidence your system can verify.",
+  "Compiles operational guarantees into the bounded evidence and deterministic relationships required to evaluate them.",
+  "Every irreversible execution must match the action and claim-relevant state approved by the user, using a fresh and non-replayable approval.",
+  "Approval integrity for autonomous execution.",
+  "Compile the guarantee",
+  "VALIDATED",
+  "CANDIDATE PLAN",
+  "SELECTOR MECHANICS TESTED",
+  "NOT YET EVALUATED",
+  "Compile the guarantee",
+  "Inspect the proof plan",
+  "Materialize the validated slice",
+  "Verify the capability change",
+] as const;
+const forbiddenText = [
+  "APPROVAL INTEGRITY COMPILER",
+  "OPERATIONAL EVIDENCE COMPILER",
+  "PHASE A",
+  "HUMAN VISUAL REVIEW REQUIRED",
+  "Run the approved deployment",
+  'data-workbench-stage="1"',
 ] as const;
 
 function stop(child: ChildProcess): void {
@@ -89,10 +92,19 @@ try {
       throw new Error("JUDGE_RENDERED_STATUS_MISSING:" + expected);
     }
   }
-  const renderedStepCount =
-    html.match(/aria-controls="demo-panel-/gu)?.length ?? 0;
-  if (renderedStepCount !== 5) {
-    throw new Error("JUDGE_GUIDED_STEP_COUNT_INVALID");
+  for (const forbidden of forbiddenText) {
+    if (html.includes(forbidden)) {
+      throw new Error("JUDGE_WORKBENCH_FORBIDDEN_CONTENT:" + forbidden);
+    }
+  }
+  const primaryActionCount = html.match(/<button/gu)?.length ?? 0;
+  if (primaryActionCount !== 1) {
+    throw new Error("JUDGE_PRIMARY_ACTION_COUNT_INVALID");
+  }
+  const pipelineStepCount =
+    html.match(/class="pipeline-step(?: [^"]*)?"/gu)?.length ?? 0;
+  if (pipelineStepCount !== 4) {
+    throw new Error("JUDGE_PIPELINE_STEP_COUNT_INVALID");
   }
   const health = await fetch(baseUrl + "/api/health");
   if (!health.ok) throw new Error("JUDGE_HEALTH_ROUTE_FAILED");

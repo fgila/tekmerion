@@ -1,0 +1,720 @@
+.repository-map,
+.diff-panel,
+.materialization-provenance,
+.reference-execution,
+.evidence-state,
+.verifier-authority,
+.hero-result,
+.provenance-details {
+  font-family: var(--mono);
+}
+
+.repository-map,
+.diff-panel,
+.materialization-provenance,
+.reference-execution,
+.evidence-state,
+.hero-result {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.repository-map > header,
+.diff-panel > header,
+.reference-execution > header,
+.evidence-state > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.repository-map h3,
+.diff-panel h3,
+.reference-execution h3,
+.evidence-state h3,
+.hero-result h3 {
+  margin: 0.5rem 0 0;
+  font-family: inherit;
+  font-size: clamp(1rem, 1.35vw, 1.3rem);
+  line-height: 1.25;
+}
+
+.repository-map > header > p,
+.reference-execution > header > p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.65rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.repository-map__flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.repository-map__step {
+  position: relative;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+
+.repository-map__step:last-child {
+  border-right: 0;
+}
+
+.repository-map__step > article {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 9.2rem;
+  align-content: start;
+  padding: 0.65rem;
+}
+
+.repository-map__step article > span {
+  color: var(--cyan);
+  font-size: 0.59rem;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+}
+
+.repository-map__step code {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 0.57rem;
+  line-height: 1.35;
+}
+
+.repository-map__step small {
+  margin-top: auto;
+  color: var(--lime);
+  font-size: 0.49rem;
+  line-height: 1.25;
+}
+
+.repository-map__step:nth-child(3) small {
+  color: var(--amber);
+}
+
+.repository-map__step > b {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: -0.5rem;
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  transform: translateY(-50%);
+  background: var(--surface);
+  color: var(--dim);
+}
+
+.patch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.75fr);
+  gap: 0.8rem;
+}
+
+.diff-panel {
+  min-width: 0;
+}
+
+.diff-panel pre {
+  max-width: 100%;
+  max-height: 27rem;
+  margin: 0;
+  padding: 0.8rem;
+  overflow: auto;
+  background: var(--black);
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.45;
+  tab-size: 2;
+}
+
+.materialization-provenance {
+  display: grid;
+  align-content: start;
+}
+
+.materialization-provenance ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.materialization-provenance li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.6rem;
+  min-height: 4.2rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.materialization-provenance li > span {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  color: var(--cyan);
+  font-size: 0.58rem;
+}
+
+.materialization-provenance li p {
+  margin: 0;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.67rem;
+  line-height: 1.4;
+}
+
+.materialization-provenance li strong {
+  color: var(--ink);
+}
+
+.technical-details dl {
+  margin: 0;
+}
+
+.technical-details dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.3fr) minmax(0, 1fr);
+  gap: 0.7rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.technical-details dl > div:last-child {
+  border-bottom: 0;
+}
+
+.technical-details dt,
+.technical-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.56rem;
+  line-height: 1.35;
+}
+
+.technical-details dt {
+  color: var(--dim);
+}
+
+.technical-details dd {
+  color: var(--muted);
+}
+
+.reference-execution__body {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.45fr) minmax(0, 1fr);
+}
+
+.data-table {
+  border-right: 1px solid var(--line);
+}
+
+.data-table th {
+  width: 44%;
+  color: var(--dim);
+  font-weight: 650;
+}
+
+.data-table td {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.execution-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 2vw, 1.8rem);
+  padding: 1rem;
+}
+
+.execution-boundary span {
+  padding: 0.65rem;
+  border: 1px solid var(--line-strong);
+  background: var(--black);
+  color: var(--cyan);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.execution-boundary b {
+  color: var(--dim);
+}
+
+.before-after {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 0.8rem;
+}
+
+.evidence-state > header > span {
+  color: var(--dim);
+  font-size: 0.6rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+}
+
+.evidence-state > header > div {
+  display: flex;
+  align-items: end;
+  gap: 0.7rem;
+}
+
+.baseline-runs,
+.selected-runs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.baseline-runs article {
+  border-right: 1px solid var(--line);
+}
+
+.baseline-runs article:last-child {
+  border-right: 0;
+}
+
+.baseline-runs article > header {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 0.57rem;
+}
+
+.baseline-runs ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.baseline-runs li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 2.7rem;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.61rem;
+}
+
+.baseline-runs li span {
+  color: var(--lime);
+}
+
+.evidence-state > p {
+  margin: 0;
+  padding: 0.7rem;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.selected-run {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  min-width: 0;
+  padding: 0.65rem;
+  border-right: 1px solid var(--line);
+}
+
+.selected-run:last-child {
+  border-right: 0;
+}
+
+.selected-run--match {
+  box-shadow: inset 0 -3px var(--lime);
+}
+
+.selected-run--drift {
+  box-shadow: inset 0 -3px var(--red);
+}
+
+.selected-run > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.selected-run > header > span {
+  color: var(--dim);
+  font-size: 0.54rem;
+}
+
+.selected-run > header > .machine-result {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.18rem 0.38rem;
+  border: 1px solid currentColor;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+}
+
+.machine-result--pass {
+  color: var(--lime);
+}
+
+.machine-result--fail {
+  color: var(--red);
+}
+
+.selected-run dl {
+  margin: 0;
+}
+
+.selected-run dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.32rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.selected-run dt,
+.selected-run dd {
+  margin: 0;
+  font-size: 0.57rem;
+}
+
+.selected-run dt {
+  color: var(--dim);
+}
+
+.selected-run dd {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.evidence-equation {
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--black);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.61rem;
+  text-align: center;
+}
+
+.selected-run--drift .evidence-equation {
+  color: var(--red);
+}
+
+.selected-run h4 {
+  margin: 0;
+  color: var(--lime);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.selected-run--drift h4 {
+  color: var(--red);
+}
+
+.selected-run > small {
+  color: var(--dim);
+  font-size: 0.52rem;
+}
+
+.verifier-authority {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(198, 236, 88, 0.4);
+  background: rgba(198, 236, 88, 0.045);
+}
+
+.verifier-authority > span {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 1px solid var(--lime);
+  color: var(--lime);
+  font-size: 1rem;
+}
+
+.verifier-authority strong {
+  color: var(--lime);
+  font-size: 0.76rem;
+}
+
+.verifier-authority p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.66rem;
+}
+
+.hero-result {
+  display: grid;
+  grid-template-columns: auto minmax(18rem, 0.65fr) minmax(18rem, 0.35fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem;
+  border-color: rgba(230, 180, 90, 0.38);
+}
+
+.hero-result h3,
+.hero-result p {
+  margin: 0;
+}
+
+.hero-result h3 {
+  color: var(--amber);
+  font-size: 0.83rem;
+}
+
+.hero-result p {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.64rem;
+  line-height: 1.4;
+}
+
+.provenance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.provenance-grid > dl:first-child {
+  border-right: 1px solid var(--line);
+}
+
+.limitations {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.limitations li {
+  padding: 0.55rem;
+  border-right: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 0.55rem;
+  line-height: 1.35;
+}
+
+.limitations li:last-child {
+  border-right: 0;
+}
+
+/* Final submission polish: outcomes lead; machine metadata remains subordinate. */
+.repository-map,
+.diff-panel,
+.materialization-provenance,
+.reference-execution,
+.evidence-state,
+.verifier-authority,
+.hero-result,
+.provenance-details {
+  font-family: inherit;
+}
+
+.repository-map,
+.diff-panel,
+.materialization-provenance,
+.reference-execution,
+.evidence-state,
+.hero-result {
+  border-color: var(--line);
+}
+
+.repository-map h3,
+.diff-panel h3,
+.reference-execution h3,
+.evidence-state h3,
+.hero-result h3 {
+  font-family: inherit;
+}
+
+.repository-map > header > p,
+.reference-execution > header > p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.repository-map__step article > span,
+.repository-map__step small,
+.materialization-provenance li > span,
+.evidence-state > header > span,
+.baseline-runs article > header,
+.selected-run > header > span,
+.machine-result,
+.selected-run dt,
+.selected-run dd,
+.evidence-equation,
+.technical-details dt,
+.technical-details dd,
+.limitations li {
+  font-family: var(--mono);
+}
+
+.repository-map__step article > span {
+  font-size: 0.75rem;
+}
+
+.repository-map__step code {
+  font-size: 0.75rem;
+}
+
+.repository-map__step small {
+  font-size: 0.7rem;
+}
+
+.diff-panel pre {
+  font-size: 0.75rem;
+}
+
+.materialization-provenance li p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.technical-details dt,
+.technical-details dd {
+  font-size: 0.75rem;
+}
+
+.data-table th,
+.data-table td {
+  font-size: 0.75rem;
+}
+
+.execution-boundary span {
+  border-color: var(--line);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.evidence-state > header {
+  align-items: start;
+}
+
+.evidence-state > header > span {
+  font-size: 0.75rem;
+}
+
+.evidence-state > header > div {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.evidence-state h3 {
+  margin-top: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.baseline-runs article > header {
+  font-size: 0.75rem;
+}
+
+.baseline-runs li {
+  min-height: 3rem;
+  font-size: 0.8125rem;
+}
+
+.evidence-state > p,
+.evidence-state__statement,
+.evidence-state__explanation {
+  padding: 0.8rem 0.9rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.evidence-state__statement {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.selected-run {
+  padding: 0.8rem;
+}
+
+.selected-run > header > span {
+  font-size: 0.75rem;
+}
+
+.selected-run > header > .machine-result {
+  font-size: 0.7rem;
+}
+
+.selected-run dt,
+.selected-run dd {
+  font-size: 0.75rem;
+}
+
+.evidence-equation {
+  font-size: 0.75rem;
+}
+
+.selected-run h4 {
+  font-family: inherit;
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+}
+
+.selected-run > small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.verifier-authority {
+  border-color: rgba(198, 236, 88, 0.4);
+  background: rgba(198, 236, 88, 0.045);
+}
+
+.verifier-authority strong {
+  font-size: 1rem;
+}
+
+.verifier-authority p {
+  font-size: 0.9375rem;
+}
+
+.hero-result {
+  border-color: rgba(230, 180, 90, 0.38);
+}
+
+.hero-result h3 {
+  font-size: 0.9375rem;
+}
+
+.hero-result p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.limitations li {
+  font-size: 0.75rem;
+}

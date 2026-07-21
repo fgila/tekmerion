@@ -1,6 +1,8 @@
 import { loadJudgeReplayData } from "../lib/judge-data.ts";
-import { GuidedJudgeDemo } from "./guided-demo.tsx";
+import { CompilerWorkbench } from "./compiler-workbench.tsx";
 
 export default function JudgeReplayPage() {
-  return <GuidedJudgeDemo data={loadJudgeReplayData()} />;
+  const data = loadJudgeReplayData();
+
+  return <CompilerWorkbench data={data} />;
 }
