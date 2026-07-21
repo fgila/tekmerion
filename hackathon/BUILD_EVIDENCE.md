@@ -210,3 +210,14 @@ No live or recorded model artifact, selected full-catalog surface, executable he
 - The final requested closeout passed in 160.5 seconds, including clean `npm ci`, formatting, zero-warning lint, strict types, privacy, ground-truth/held-out isolation, P1/P2 replay, build, audit, scanner, and one complete `npm run validate`.
 - Full validation passed 114 compiler, 141 unit, 55 integration, 13 privacy, 27 isolation, and nine reproducibility tests. The scanner found zero findings across 195 working-tree files and 12 commits. The audit reported only the two documented moderate PostCSS advisories and no high/critical production finding.
 - The in-app browser runtime remained unavailable because its Windows sandbox helper exited with `helper_unknown_error`; automated production rendering and HTTP checks passed, but interactive visual/responsive QA is explicitly pending.
+
+## Final release-documentation evidence
+
+- The release package promotes one coherent story across README, technical overview, recording script, Devpost, judge guide, and submission checklist. It links the hosted Workbench, reviewed model artifact, exact Codex patch, build evidence, and both Codex Session IDs.
+- Status language is consistent: A04 and replay evidence are `VALIDATED`; the reviewed A01-A07 graph is a `CANDIDATE PLAN`; eight-subset/two-optimum selector evidence is `SELECTOR MECHANICS TESTED`; complete A01-A07 selection, held-out validation, global minimality, and arbitrary-repository compilation are `NOT YET EVALUATED`.
+- The exact recording narration is 375 words with an expected runtime of approximately 2:40. It uses six real Workbench states and transitions, identifies GPT-5.6, Codex, human, and deterministic responsibilities, and closes with the required bounded-evidence statement.
+- The hosted Workbench and health endpoint returned HTTP 200. Health reported `P3B_JUDGE_REPLAY` / `recorded-no-key`.
+- Deterministic replay validation passed with baseline A04 `UNKNOWN`, compliant A04 `PASS`, altered A04 `FAIL`, hero `UNKNOWN`, reviewed model digest `sha256:2d8ae65a16dbe1c4063368f3cf7275d57b692ad66402c033a79bbdd03096d879`, and recorded patch checksum `sha256:0ed595131c430b35e32cb90594b35acdf36fcb555e1ee4f1975709c66509a6bf`.
+- `npm run judge:fixtures`, `npm run judge:check`, `npm run compiler:recorded`, `npm run p1:vertical-slice -- --check`, formatting, zero-warning lint, strict typecheck, secret scanning, and final diff/scope checks passed under Node.js `24.15.0` / npm `11.12.1`.
+- The final diff is documentation-only. It changes no application code, tests, fixtures, package metadata, dependencies, experiments, formal specifications, or Git history. No model request occurred and no credential was read.
+- All temporary release drafts were deleted. Video recording/upload, screenshots, repository/license confirmation, Devpost video entry, and final portal submission remain manual.

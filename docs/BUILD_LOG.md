@@ -236,3 +236,16 @@ This repository task is being carried out in the primary Codex implementation th
 - **Scope:** No dependency/lockfile change, live model request, PatchSpec application, held-out payload/result, canonical A01-A07 selection, EvidencePackage, benchmark, or full-hero success claim was added.
 - **Checkpoint status:** Code and deterministic validation are complete. A final approved in-app browser retry reproduced the same desktop sandbox helper failure; exact commit/push remains pending in this operation.
 - **Next gate:** Create and push only `feat(web): add no-key TEKMERION judge replay`, then confirm the clean synchronized tree.
+
+## 2026-07-21 — Final release-documentation integration
+
+- **Baseline commit:** `ad345c5a08ca90e3a35a9a68f9fdf644eff5a977` (`feat(web): add TEKMERION compiler workbench`)
+- **Task:** Integrate the final README, technical overview, exact recording script, Devpost narrative, judge guide, and submission checklist without modifying application code, tests, fixtures, package metadata, dependencies, experiments, or governing specifications.
+- **Release documentation:** Added the public Workbench and health URLs, ten-second product explanation, four-state truth taxonomy, no-key judge path, GPT-5.6/Codex/human/deterministic authority split, counterfactual and ground-truth boundaries, A04 proof chain, selector-mechanics boundary, artifact links, limitations, and both Codex Session IDs.
+- **Demo script:** Exact spoken narration is 375 words with a target runtime of approximately 2:40. Each timed segment names the real Workbench state, click or scroll transition, and visual emphasis. It uses recorded artifacts only and includes no video URL.
+- **Hosted evidence:** `https://tekmerion-kappa.vercel.app/` and `/api/health` returned HTTP 200; health reported schema `1.1`, checkpoint `P3B_JUDGE_REPLAY`, and mode `recorded-no-key`.
+- **Technical evidence:** Preserved 12 matched pairs / 24 executions, A04 compliant `PASS`, altered `FAIL`, hero `UNKNOWN`, reviewed compiler digest `sha256:2d8ae65a16dbe1c4063368f3cf7275d57b692ad66402c033a79bbdd03096d879`, and recorded patch checksum `sha256:0ed595131c430b35e32cb90594b35acdf36fcb555e1ee4f1975709c66509a6bf`.
+- **Hygiene:** Temporary `docs/.release-*.md` drafts were reviewed, promoted, and removed. Submission-facing stale-copy search returned no matches. The remaining manual tasks are video recording/upload, screenshots, public repository/license confirmation, Devpost video entry, and final submission.
+- **Validation:** `npm run judge:fixtures`, `npm run judge:check`, `npm run compiler:recorded`, `npm run p1:vertical-slice -- --check`, `npm run format:check`, zero-warning lint, strict typecheck, and the working-tree/history secret scan passed under Node.js `24.15.0` / npm `11.12.1`. Final diff/scope and Git synchronization checks are completed in the release operation.
+- **Scope:** Documentation and existing build-evidence records only. No OpenAI request occurred and no credential was read.
+- **Next gate:** Commit exactly `docs(release): finalize TEKMERION submission materials`, push only `main`, confirm `HEAD == origin/main`, and leave a clean tree for manual video and portal submission.

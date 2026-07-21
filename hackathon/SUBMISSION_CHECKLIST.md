@@ -1,52 +1,55 @@
 # TEKMERION Submission Checklist
 
-Unchecked items are pending and are not evidence of completion.
+Unchecked items are manual submission tasks or checks that have not yet been completed.
 
-## Completed
+## Release identity
 
-- [x] P0 governance, runtime, dependency, privacy, and threat-model foundation.
-- [x] P1 matched baseline and validated A04 PASS/FAIL slice; hero remains UNKNOWN.
-- [x] P1 toy selector is not presented as canonical/global.
-- [x] P2 has 12 pairs, 24 executions, three per FF01-FF04 family, with leakage/isolation controls.
-- [x] Held-out payloads remain absent and isolated.
-- [x] P3A strict GPT-5.6 proposal boundary remains outside verdicts.
-- [x] P3B exact reviewed proposal promotion and zero-network replay.
-- [x] Judge page covers claim, blindness, model artifact, patch, verdicts, catalog, assumptions, and limits.
-- [x] Server is localhost-only and removes `OPENAI_API_KEY`.
-- [x] Historical patch commits and checksum are verified.
-- [x] No dependency or lockfile change for replay.
+- [x] Public Compiler Workbench: <https://tekmerion-kappa.vercel.app>
+- [x] Health endpoint: <https://tekmerion-kappa.vercel.app/api/health>
+- [x] Primary P3/Workbench Codex Session ID: `019f83f4-e371-7510-9afd-fd48c000c6f9`
+- [x] Secondary P0-P2 Codex Session ID: `019f7964-931e-7e33-88bf-0ae61c0c8bb8`
 
-## Judge artifacts
+## Product evidence
 
-- [x] reviewed model fixture
-- [x] recorded patch and metadata
-- [x] strict loader and no-key automated check
-- [x] responsive page with text/symbol status
-- [ ] final screenshot and video
-- [ ] repository URL and Build Week session ID
+- [x] A04 proof chain is labeled `Q04 + Q06 → R05 → A04`.
+- [x] Compliant A04 is `PASS`; altered A04 is `FAIL`.
+- [x] Full A01-A07 hero remains `UNKNOWN`.
+- [x] P2 contains 12 matched baseline pairs, 24 executions, and 3 pairs per FF01-FF04 family.
+- [x] GPT-5.6 artifact is labeled `recorded-reviewed` / `human-reviewed`.
+- [x] Codex patch is labeled `Codex-materialized` / `human-reviewed`.
+- [x] Toy selector is described as 8 subsets and 2 equal-primary-cost optima.
+- [x] Toy selector is not presented as the source of Q04 or Q06.
+- [x] Complete A01-A07 selection, held-out validation, global minimality, and arbitrary-repository compilation remain not yet evaluated.
 
-## Final closeout
+## Documentation package
 
-- [x] `npm ci`
-- [x] `npm run compiler:recorded`
-- [x] `npm run compiler:validate`
-- [x] `npm run judge:check`
-- [x] `npm run format:check`
-- [x] `npm run lint -- --max-warnings=0`
-- [x] `npm run typecheck`
-- [x] `npm run test:privacy`
-- [x] `npm run verify:ground-truth-isolation`
-- [x] `npm run verify:held-out-isolation`
-- [x] `npm run experiment:baseline -- --check`
-- [x] `npm run p1:vertical-slice -- --check`
-- [x] `npm run verify`
-- [x] `npm run build`
-- [x] `npm run scan:secrets`
-- [x] `npm audit --omit=dev --audit-level=high`
-- [x] `npm run validate`
-- [x] `git diff --check`
-- [ ] in-app browser visual/responsive check
-- [ ] exact replay commit pushed to main
-- [ ] clean tree and `HEAD == origin/main`
+- [x] README includes hosted and local judge paths, status taxonomy, roles, privacy, limits, artifacts, and both Session IDs.
+- [x] Technical overview documents architecture, experiment boundaries, A04, selector mechanics, model and Codex provenance, privacy, use cases, and maturity.
+- [x] Judge guide includes hosted, health, local, and automated paths.
+- [x] Recording script contains exact narration and real Workbench actions within the three-minute limit.
+- [x] Devpost story covers inspiration, implementation, differentiation, roles, challenges, lessons, use cases, limitations, and next steps.
 
-The replay may claim P3B and the A04 slice, but must keep the A01-A07 hero UNKNOWN. Do not claim a selected full-hero surface, held-out result, EvidencePackage, full-hero minimality, universal correctness, or full-hero `TESTABLE UNDER STATED ASSUMPTIONS`.
+## Release validation
+
+- [ ] `npm run judge:fixtures`
+- [ ] `npm run judge:check`
+- [ ] `npm run compiler:recorded`
+- [ ] `npm run p1:vertical-slice -- --check`
+- [ ] `npm run format:check`
+- [ ] `npm run lint -- --max-warnings=0`
+- [ ] `npm run typecheck`
+- [ ] `npm run scan:secrets`
+- [ ] `git diff --check`
+- [ ] Documentation-only scope confirmed.
+- [ ] No temporary release draft remains.
+
+## Manual submission tasks
+
+- [ ] Record the final 2:30-2:45 Workbench video.
+- [ ] Upload the video publicly.
+- [ ] Add the public video URL to the Devpost submission form.
+- [ ] Capture final screenshots at judge-readable resolution.
+- [ ] Confirm the source repository is publicly accessible and its license is displayed correctly.
+- [ ] Submit the final Devpost entry.
+
+The video is still pending. No video URL is recorded in the repository.

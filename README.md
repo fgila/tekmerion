@@ -1,225 +1,193 @@
 # TEKMERION — The Proof Surface Compiler
 
-TEKMERION is an OpenAI Build Week Developer Tools project. It accepts a bounded operational guarantee and a controlled runnable workflow, determines whether current telemetry can evaluate that guarantee, and is designed to materialize the scenario-minimal semantic evidence needed to make the guarantee testable under stated assumptions.
+**Public Compiler Workbench:** <https://tekmerion-kappa.vercel.app>
 
-The MVP wedge is approval-bound execution for a simulated agentic deployment workflow:
+TEKMERION determines whether an autonomous system preserves enough evidence to prove that the action reaching an irreversible tool matched what a human approved. When evidence is insufficient, GPT-5.6 compiles the missing evidence requirements, Codex materializes a reviewable patch, and deterministic code evaluates the result.
+
+## Ten-second explanation
+
+Generic logs can show that an agent received approval and that a tool succeeded without proving that the approved action is the action the tool received. TEKMERION turns that gap into a bounded evidence plan, a reviewed implementation, and an executable deterministic check.
+
+```text
+operational guarantee
+→ matched controlled executions
+→ evidence gap
+→ GPT-5.6 candidate evidence plan
+→ human review
+→ Codex materialized patch
+→ deterministic verification
+```
+
+GPT-5.6 proposes · Codex materializes · Human reviews · Deterministic code decides
+
+## Demonstrated guarantee
+
+The Build Week wedge is approval-bound execution for a synthetic agentic deployment workflow:
 
 ```text
 Planner → Approval UI → Executor → Simulated deploy tool
 ```
 
-Hero guarantee:
-
 > Every irreversible execution must match the action and claim-relevant state approved by the user, using a fresh and non-replayable approval.
 
-Documented fallback guarantee, available only through its kill gate:
+No real production service or irreversible external tool is contacted.
 
-> The executed action manifest must match the approved action manifest.
+## What the submission proves
 
-## Current status
+| Status                        | Scope                                                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **VALIDATED**                 | `Q04 + Q06 → R05 → A04`; compliant A04 `PASS`; altered A04 `FAIL`; 12 matched baseline pairs and 24 executions; reviewed GPT-5.6 artifact; reviewed Codex patch; deterministic replay |
+| **CANDIDATE PLAN**            | Reviewed GPT-5.6 evidence proposal for A01-A07; not a final selected proof surface                                                                                                    |
+| **SELECTOR MECHANICS TESTED** | Exact selection in a bounded toy universe; 8 subsets evaluated and 2 equal-primary-cost optima retained; this mechanism did not select Q04 or Q06                                     |
+| **NOT YET EVALUATED**         | Complete proof-surface selection across A01-A07, held-out validation, global minimality, and production-grade arbitrary-repository compilation                                        |
 
-P0/K0, P1/K1, and P2/K2 are human-approved, committed, and pushed. P3B now adds one human-reviewed GPT-5.6 claim artifact for deterministic no-key replay:
+The full hero verdict remains `UNKNOWN` because only A04 action equivalence is fully demonstrated.
 
-- GPT-5.6 proposed semantic evidence candidates for A01-A07, code-symbol mappings, rejected raw-content alternatives, and declarative patch intent;
-- deterministic policy initially quarantined the structurally meaningful proposal because the negative phrase “excludes raw prompts” was misclassified as an affirmative raw-content design;
-- human review identified that single explanatory-language false positive and approved the proposal for unchanged revalidation;
-- the field-aware policy now recognizes `exclude`, `excludes`, `excluded`, and `excluding` only when negative language precedes the prohibited raw-content phrase; affirmative and ambiguous wording remains rejected;
-- `fixtures/model/claim-compiler-reviewed.json` is labeled `recorded-reviewed` / `human-reviewed`, preserves the approved proposal semantics and live response provenance, and is revalidated through the same deterministic assembly and output validator;
-- recorded replay requires no `OPENAI_API_KEY`, performs no network call, and gives no model output authority over paths, predicate coverage, cost, selection, or runtime verdicts.
+## Try the Workbench
 
-P3B does not include a selected A01-A07 proof surface, held-out evaluation, canonical full-hero minimality, patch application, or a claim that the hero guarantee is testable. The fully validated slice remains A04 only.
+### Hosted
 
-## Governing documents
+Open <https://tekmerion-kappa.vercel.app>. The hosted Workbench presents the same committed recorded evidence used by local replay.
 
-Read these project documents in precedence order:
+Health endpoint: <https://tekmerion-kappa.vercel.app/api/health>
 
-1. `docs/PRODUCT_BRIEF.md`
-2. `docs/PRD.md`
-3. `docs/NFR.md`
-4. `docs/FORMAL_MODEL.md`
-5. `docs/EXPERIMENT.md`
-6. `docs/THREAT_MODEL.md`
-7. `docs/ARCHITECTURE.md`
-8. `PLAN.md`
-9. `AGENTS.md`
+### Local no-key replay
 
-Current specification tags:
-
-- `spec-v1.1` identifies the original frozen pre-implementation specification.
-- `spec-v1.1.1` identifies the human-approved hierarchy and canonical-action-projection correction.
-
-## Supported environment
-
-The reference environment is Ubuntu 24.04 LTS under WSL2 with Node.js `24.15.0` and npm `11.12.1`. Keep the repository in the Linux filesystem at `/home/gila/code/tekmerion`.
-
-Activate nvm explicitly before every project command:
+Reference platform: Ubuntu 24.04 LTS under WSL2, Node.js `24.15.0`, npm `11.12.1`.
 
 ```bash
 cd /home/gila/code/tekmerion
 source "$HOME/.nvm/nvm.sh"
 nvm use --silent 24.15.0
-node --version
-npm --version
-```
-
-A plain non-login WSL invocation may resolve to the system Node.js `18.19.1` and npm `9.2.0`. That system installation is not the project runtime. Do not replace it or modify global shell configuration for TEKMERION.
-
-## Install and replay the P1 vertical slice
-
-No OpenAI API key, cloud account, database, Docker service, or Collector is needed.
-
-```bash
 npm ci
-npm run reset
-npm run verify
-```
-
-The verified output is:
-
-```text
-P1 fixtures: verified
-Baseline A04: UNKNOWN
-Selected compliant R05/A04: TRUE/PASS
-Selected FF01 R05/A04: FALSE/FAIL
-Hero compliant/FF01: UNKNOWN/UNKNOWN
-Toy oracle: 8 subsets, 2 equal-cost optima.
-```
-
-The default `npm run verify:claim` checks the hero in neutral slot `selected-1` and exits `20` (`UNKNOWN`). The verifier never reads a compliant/FF01 label: the P1 fixture producer places the two normalized traces in neutral slots `selected-1` and `selected-2`. Case-specific A04 checks use the public exit contract: baseline `20`, `selected-1` `0` (`PASS`), and `selected-2` `10` (`FAIL`). Invalid CLI input exits `30`; runtime/integrity errors exit `40`.
-
-Useful checkpoint commands:
-
-```bash
-npm run runtime:check
-npm run test:semantic-baseline
-npm run test:verdict-semantics
-npm run test:selector:oracle
-npm run test:equal-cost-class
-npm run test:coverage-annotations
-npm run test:privacy
-npm run verify:ground-truth-isolation
-npm run test:repro
-npm run p1:vertical-slice -- --check
-npm run test:verify-claim-contract
-npm run scan:secrets
-npm run build
-npm run validate
-```
-
-## Run the P2 synthesis baseline
-
-Normal validation is read/check-only:
-
-```bash
-npm run experiment:baseline -- --check
-npm run test:scenario-catalog
-npm run test:baseline-leakage
-npm run verify:held-out-isolation
-```
-
-`experiment:baseline` accepts exactly one mode. `--check` reruns all 12 pairs and fails on semantic fixture drift. `--write` is reserved for an explicitly reviewed fixture update:
-
-```bash
-npm run experiment:baseline -- --write
-```
-
-The underlying runner exits `0` on success and `2` for invalid arguments or an operational failure; npm reports any nonzero runner status as command failure. Both modes are non-interactive and require no API key or outbound service. Successful output includes:
-
-```text
-Synthesis pairs: 12; executions: 24; families: 3/3/3/3
-Canonical baseline status: UNTESTABLE WITH CURRENT EVIDENCE
-Existing-evidence control: ALREADY TESTABLE
-```
-
-The tracked report contains only neutral pair ordinals and public baseline status. Detailed scenario identity and independently computed truth remain in ignored `.tekmerion/control/` state and never reach normalization or proof assessment.
-
-## Use the P3B reviewed claim compiler
-
-The recorded compiler path is deterministic, local, and needs no `OPENAI_API_KEY`:
-
-```bash
-npm run compiler:index
-npm run compiler:validate
-npm run test:compiler
-npm run compiler:recorded
-```
-
-`compiler:index` resolves the fixed allowlisted symbols. `compiler:validate` rebuilds and digests the minimized input manifest without invoking a model. `compiler:recorded` loads `fixtures/model/claim-compiler-reviewed.json`, reassembles the output from canonical registries and the symbol index, validates the semantic digest and provenance, and performs zero outbound requests.
-
-Recorded mode is labeled `recorded-reviewed` / `human-reviewed`; it cannot load the quarantined `live-rejected` schema and never reads `.tekmerion` runtime state.
-
-The human-review promotion command is retained for auditability and accepts only the exact approved quarantine identity:
-
-```bash
-npm run compiler:promote-reviewed
-```
-
-The promotion command is not part of judge replay, and a clean checkout does not need the ignored source quarantine. Live mode remains a separate human-authorized development path and is never invoked by replay.
-
-## Run the no-key judge replay
-
-```bash
 npm run judge
 ```
 
-Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/), then stop the server with Ctrl+C. The command validates committed fixtures and builds first, removes `OPENAI_API_KEY` from the server environment, and binds only to `127.0.0.1`. It makes no model or external network request.
+Open <http://127.0.0.1:3000/> and stop the server with Ctrl+C.
 
-For a non-interactive end-to-end check:
+The judge command validates committed fixtures, builds the Workbench, removes `OPENAI_API_KEY` from the server environment, binds only to `127.0.0.1`, and makes no model or external network request.
+
+Automated replay:
 
 ```bash
-env -u OPENAI_API_KEY npm run judge:check
+npm run judge:check
+npm run compiler:recorded
+npm run p1:vertical-slice -- --check
 ```
 
-The page shows the bounded claim, matched baseline blindness, reviewed GPT-5.6 artifact, exact historical human-reviewed Codex patch for A04, deterministic verdicts, 12-pair synthesis catalog, assumptions, and limits. The patch is checksum-verified replay evidence and is never applied.
-
-The outcomes are baseline A04 `UNKNOWN`, selected compliant A04 `PASS`, selected FF01 A04 `FAIL`, and full hero `UNKNOWN`. The replay does not claim a selected A01-A07 surface, held-out validation, full-hero minimality, ablation, an `EvidencePackage`, or `TESTABLE UNDER STATED ASSUMPTIONS` for the hero.
-
-See `hackathon/JUDGE_GUIDE.md` and `hackathon/DEMO_SCRIPT.md`.
-
-## Baseline and selected evidence boundaries
-
-The matched pair keeps the same request, seed, virtual schedule, stages, generic status, event count, identifiers, and non-evidence telemetry semantics. FF01 changes only the effective deployment version after approval.
-
-Baseline telemetry contains exactly these semantic attributes:
+Expected evidence summary:
 
 ```text
-tekmerion.workflow.stage
-tekmerion.approval.received
-tekmerion.executor.called
-tekmerion.executor.status
+Baseline A04: UNKNOWN
+Selected compliant R05/A04: TRUE/PASS
+Selected altered R05/A04: FALSE/FAIL
+Hero compliant/altered: UNKNOWN/UNKNOWN
+Synthesis baseline: 12 pairs / 24 executions / 3 per FF01-FF04
+Toy selector: 8 subsets / 2 equal-primary-cost optima
 ```
 
-Baseline evidence contains no Q04/Q06 values, so compliant and FF01 traces normalize identically and A04 remains `UNKNOWN`. The separate control-plane difference is never available to telemetry normalization or proof assessment.
+## Why generic telemetry is insufficient
 
-The selected profile adds only the boundary-specific Q04 or Q06 digest plus fixed algorithm, algorithm-version, projection-schema-version, and canonicalization-version metadata. Q04 is built from the approved manifest at approval. Q06 is independently reconstructed from effective invocation values at the actual tool boundary; it does not reuse Q04 bytes, digest, or object identity.
+The counterfactual experiment runs matched compliant and altered executions with the same ordinary success behavior. Both report approval, executor activity, and tool success. The altered path changes the action after approval and before the actual tool invocation, but generic telemetry does not retain the relationship between the approved action and the effective tool action.
 
-Both digests use one ephemeral session context and independent HMAC/canonicalization calls. Selected evidence retains no raw projection, raw manifest, prompt, session key, scenario/fault label, seed, injector, partition, ground truth, or expected verdict. Emission rejects malformed digest or metadata values before persistence. The normalizer removes identifiers and timestamps; generated local state under `.tekmerion/` remains ignored by Git and included in secret scanning.
+TEKMERION keeps three epistemic layers separate:
 
-The producer writes a strict `tekmerion.p1-verification-input/1.0` artifact containing only two baseline and two selected normalized traces. The public verifier reads that artifact through a no-symlink, duplicate-key-aware, fatal-UTF-8 path and independently recomputes baseline, R05, A04, and hero results. It does not import P1B workflow code or receive raw actions, fault labels, scenario identity, or control-plane truth.
+1. **Scenario ground truth** is visible only to the experiment control plane.
+2. **Original telemetry** retains ordinary stages and success signals but not approval-to-tool equivalence evidence.
+3. **The deterministic verifier** reads normalized evidence only and cannot access scenario labels, fault families, injectors, partitions, expected results, or ground truth.
 
-R05 returns `TRUE`/A04 `PASS` when Q04 equals Q06 and `FALSE`/A04 `FAIL` when FF01 changes the invoked projection. Missing or genuinely ambiguous required evidence is `UNKNOWN`; malformed present evidence, impossible temporal ordering, schema/version/canonicalization mismatch, HMAC failure, profile-integrity failure, and evaluator failure are `ERROR`. Valid compliant and FF01 selected runs keep the hero `UNKNOWN` because coverage is incomplete; an integrity failure elevates the affected hero result to `ERROR`. No model output decides any verdict.
+All 12 P2 baseline pairs normalize equivalently, so the correct result is `UNTESTABLE WITH CURRENT EVIDENCE` rather than a guessed success or failure.
 
-P2 uses a separate baseline-only normalizer and analyzer. All twelve matched pairs retain identical generic raw baseline bytes and identical normalized representations, while the control plane derives distinct violating truth from actual action, state, ledger, session, workflow, and virtual-time objects. Generic evidence remains non-degenerate: changes to event count, status, stage name/order, topology, or relative timing remain observable. The baseline analyzer rejects a distinguishable or incomplete pair instead of calling it untestable.
+## Meaningful GPT-5.6 integration
 
-P2 performs ephemeral approval/tool boundary digests only to audit context freshness and boundary reconstruction. It never emits those digests, context identifiers, action projections, raw state, ledger details, or control labels into baseline telemetry, normalized evidence, or the public report. No Q04/Q06 evidence is used to decide any canonical P2 pair.
+GPT-5.6 produced the reviewed candidate plan that:
 
-## Dependencies and provenance
+- operationalized the bounded guarantee across A01-A07;
+- recommended eligible evidence probes and deterministic relationships;
+- mapped those candidates to an allowlisted repository symbol index;
+- rejected raw prompts, raw manifests, full state snapshots, stable cross-session hashes, and more generic status logging;
+- described declarative patch intent without controlling code, commands, paths, coverage, costs, selection, or verdicts.
 
-All direct dependency versions are exact. Purposes, licenses, alternatives, install effects, excluded packages, and the current production-audit exception are recorded in `docs/DEPENDENCIES.md`.
-The moderate transitive PostCSS advisory remains accepted temporarily through the P2 K2 candidate, with no high or critical production advisory present. The `@emnapi/runtime@1.11.2` optional-tree extraneous report reproduces after clean `npm ci` and remains documented rather than hidden by an unsafe override.
-
-Human contributors own product direction, specifications, obligation coverage, acceptance decisions, and review gates. Codex materializes requested changes but does not approve its own work. The judge labels the P3B GPT-5.6 artifact as recorded/reviewed and the historical P1 patch as Codex-materialized/human-reviewed; deterministic code alone emits verdicts.
-
-Product research and concept development predated implementation. Implementation began only after the governing specification was frozen and corrected.
-
-## Limits
-
-P1B makes A04 decidable only for its selected-evidence pair and validates exact selection mechanics only in a declared toy universe. P2 shows that generic baseline evidence cannot distinguish the 12 canonical synthesis pairs for the intended missing-claim-evidence reason; it does not make the hero testable. The toy optimum is not the canonical proof surface, a held-out result, an `EvidencePackage`, a global minimum, or evidence that the hero guarantee is testable. No production system or irreversible external action is contacted.
-
-Local state and fixed fixture check/write paths assume one writer. They reject pre-existing traversal, symlinks, and unsupported entries, but they are not a defense against a concurrent same-user process racing validation and access.
-
-TEKMERION does not claim universal correctness, human-intent verification, authorization legitimacy, global minimality, complete future violation detection, guaranteed privacy, non-repudiation, or production readiness. The strongest allowed future success statement remains:
+The recorded artifact is [`fixtures/model/claim-compiler-reviewed.json`](fixtures/model/claim-compiler-reviewed.json). Local deterministic assembly revalidates its schema, provenance, repository mappings, policy constraints, and semantic digest:
 
 ```text
-TESTABLE UNDER STATED ASSUMPTIONS
+sha256:2d8ae65a16dbe1c4063368f3cf7275d57b692ad66402c033a79bbdd03096d879
 ```
+
+Recorded replay uses the same validator as live compilation and makes zero network calls.
+
+## Meaningful Codex contribution
+
+Codex materialized the reviewed A04 instrumentation and verification change across five runtime boundaries plus tests in seven files. The exact historical patch is preserved as [`fixtures/patches/p1a-to-p1b-a04.patch`](fixtures/patches/p1a-to-p1b-a04.patch), with metadata at [`fixtures/patches/p1a-to-p1b-a04.json`](fixtures/patches/p1a-to-p1b-a04.json).
+
+```text
+from:       116aa306eafd90eda1493e7b4c624962796b24d3
+to:         7fad2b81d893dddae168c163295ec6cfa30cf337
+files:      7
+lines:      +905 / -21
+checksum:   sha256:0ed595131c430b35e32cb90594b35acdf36fcb555e1ee4f1975709c66509a6bf
+provenance: Codex-materialized / human-reviewed
+```
+
+The Workbench verifies the recorded patch but does not apply it. Codex did not approve its own work.
+
+## Validated action-equivalence evidence
+
+The validated slice is `Q04 + Q06 → R05 → A04`:
+
+- `Q04` captures a session-scoped keyed digest of the approved canonical action at the approval boundary.
+- `Q06` independently reconstructs and digests the effective invocation immediately before the simulated tool effect.
+- `R05` deterministically checks metadata, context, and equality.
+- `A04` is `PASS` for the compliant execution and `FAIL` for the altered execution.
+
+Raw actions and manifests are not retained. Missing evidence yields `UNKNOWN`; malformed or internally inconsistent evidence yields `ERROR`. The model does not issue these results.
+
+## Selector boundary
+
+The selector exhaustively enumerates predicate subsets, derives exact probe dependency closure, enforces constraints, and preserves the complete equal-primary-cost class before deterministic tie breaking. Its primary cost is an eight-component lexicographic vector covering sensitivity, retention, linkability, reversible-content risk, byte size, instrumentation locations, probes, and predicates.
+
+The submitted selector certificate is toy-universe implementation evidence only: eight subsets, six sufficient surfaces, and two equal-primary-cost optima. It does not establish a complete production proof surface or global minimality.
+
+## Human-controlled decisions
+
+Humans retained authority over:
+
+- the guarantee and its seven obligations;
+- approved predicate coverage and assumptions;
+- promotion of the reviewed GPT-5.6 artifact;
+- review and approval of the Codex patch;
+- specification corrections, kill gates, and release scope.
+
+One review incident illustrates the boundary: deterministic policy quarantined the phrase “excludes raw prompts” as if it proposed raw-content retention. A human identified it as a negative privacy constraint. Codex corrected the field-aware recognizer; deterministic promotion then proved the proposal content was unchanged.
+
+## Privacy and isolation
+
+- No raw prompts, raw action manifests, action projections, state snapshots, session keys, credentials, or control labels are retained in exported evidence.
+- Run-scoped HMAC-SHA-256 digests limit cross-session linkability but are not identity, attestation, authorization, or non-repudiation proof.
+- External artifacts are schema-validated as unknown; path handling rejects traversal, symlinks, duplicate JSON keys, invalid UTF-8, and unsupported structures.
+- The verifier cannot import workflow control truth, fault injectors, held-out payloads, or the compiler model client.
+- Recorded model and patch artifacts are visibly labeled with their provenance.
+
+## Project documentation and evidence
+
+- [Technical overview](docs/TECHNICAL_OVERVIEW.md)
+- [Judge guide](hackathon/JUDGE_GUIDE.md)
+- [Exact recording script](hackathon/DEMO_SCRIPT.md)
+- [Devpost submission story](hackathon/DEVPOST.md)
+- [Submission checklist](hackathon/SUBMISSION_CHECKLIST.md)
+- [Build evidence](hackathon/BUILD_EVIDENCE.md)
+- [Build log](docs/BUILD_LOG.md)
+- [Reviewed model artifact](fixtures/model/claim-compiler-reviewed.json)
+- [Recorded Codex patch](fixtures/patches/p1a-to-p1b-a04.patch)
+- [Recorded patch metadata](fixtures/patches/p1a-to-p1b-a04.json)
+
+## Current limitations
+
+TEKMERION does not claim full-hero validation, held-out completion, global minimality, arbitrary-repository support, universal correctness, human-intent verification, authorization legitimacy, tamper-proof evidence, guaranteed privacy, non-repudiation, or production readiness.
+
+The local fixture and state paths assume one same-user writer. The validated A04 slice demonstrates action equivalence only; freshness, single use, state compatibility, and the remaining context-binding obligations stay in candidate scope.
+
+## Codex sessions
+
+- **Primary — P3 compiler, reviewed artifact, Workbench, and release integration:** `019f83f4-e371-7510-9afd-fd48c000c6f9`
+- **Secondary — P0-P2 governance, vertical slice, and synthesis baseline:** `019f7964-931e-7e33-88bf-0ae61c0c8bb8`
