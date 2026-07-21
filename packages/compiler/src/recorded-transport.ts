@@ -73,13 +73,13 @@ export class RecordedCompilerTransport implements CompilerTransport {
       parsed.data,
       request.manifest,
     );
-    const { provenance, ...candidate } = validated;
+    const { provenance, modelProposal } = validated;
     const {
       outputSemanticDigest: _outputSemanticDigest,
       ...transportProvenance
     } = provenance;
     // The stored digest was verified above; compileClaim recomputes it from candidate data.
     void _outputSemanticDigest;
-    return { candidate, provenance: transportProvenance };
+    return { proposal: modelProposal, provenance: transportProvenance };
   }
 }

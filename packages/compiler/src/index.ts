@@ -1,5 +1,7 @@
+export * from "./assembler.ts";
 export * from "./compiler.ts";
 export * from "./contracts.ts";
+export * from "./deterministic-registry.ts";
 export * from "./errors.ts";
 export * from "./fake-transport.ts";
 export * from "./live-output.ts";

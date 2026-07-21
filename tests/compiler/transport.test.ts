@@ -15,7 +15,7 @@ import {
   compileClaim,
   serializeCompilerError,
 } from "../../packages/compiler/src/index.ts";
-import { clone, makeValidCandidate } from "./helpers.ts";
+import { clone, makeValidProposal } from "./helpers.ts";
 
 const workspaceRoot = process.cwd();
 
@@ -68,7 +68,7 @@ describe("offline compiler transports", () => {
     const output = await compileClaim({
       manifest,
       transport: new FakeCompilerTransport({
-        candidate: ({ manifest: input }) => makeValidCandidate(input),
+        proposal: ({ manifest: input }) => makeValidProposal(input),
       }),
     });
 
@@ -85,10 +85,10 @@ describe("offline compiler transports", () => {
     const synthetic = await compileClaim({
       manifest,
       transport: new FakeCompilerTransport({
-        candidate: ({ manifest: input }) => makeValidCandidate(input),
+        proposal: ({ manifest: input }) => makeValidProposal(input),
       }),
     });
-    const { provenance, ...candidate } = synthetic;
+    const { provenance, modelProposal } = synthetic;
     const {
       outputSemanticDigest: _outputSemanticDigest,
       ...transportProvenance
@@ -97,7 +97,7 @@ describe("offline compiler transports", () => {
     const transport = {
       mode: "recorded-reviewed" as const,
       async compile() {
-        return { candidate, provenance: transportProvenance };
+        return { proposal: modelProposal, provenance: transportProvenance };
       },
     };
 
@@ -111,7 +111,7 @@ describe("offline compiler transports", () => {
     const synthetic = await compileClaim({
       manifest,
       transport: new FakeCompilerTransport({
-        candidate: ({ manifest: input }) => makeValidCandidate(input),
+        proposal: ({ manifest: input }) => makeValidProposal(input),
       }),
     });
     const recordedArtifact = asRecorded(synthetic);
@@ -136,12 +136,35 @@ describe("offline compiler transports", () => {
     fetchSpy.mockRestore();
   });
 
+  it("assembles live and recorded proposals through the same final path", async () => {
+    const manifest = await buildCompilerInputManifest(workspaceRoot);
+    const proposal = makeValidProposal(manifest);
+    const live = await compileClaim({
+      manifest,
+      transport: new OpenAIResponsesTransport({
+        client: makeClient(async () => response({ parsed: proposal })),
+      }),
+    });
+    const recorded = await compileClaim({
+      manifest,
+      transport: new RecordedCompilerTransport({
+        artifactLoader: async () => asRecorded(live),
+      }),
+    });
+
+    const { provenance: _liveProvenance, ...liveCandidate } = live;
+    const { provenance: _recordedProvenance, ...recordedCandidate } = recorded;
+    expect(_liveProvenance.mode).toBe("live-candidate");
+    expect(_recordedProvenance.mode).toBe("recorded-reviewed");
+    expect(recordedCandidate).toEqual(liveCandidate);
+  });
+
   it("rejects a recorded artifact whose body was changed after review", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
     const synthetic = await compileClaim({
       manifest,
       transport: new FakeCompilerTransport({
-        candidate: ({ manifest: input }) => makeValidCandidate(input),
+        proposal: ({ manifest: input }) => makeValidProposal(input),
       }),
     });
     const recordedArtifact = asRecorded(synthetic);
@@ -170,7 +193,7 @@ describe("offline compiler transports", () => {
 
   it("uses exactly one structural retry and labels its provenance", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
-    const candidate = makeValidCandidate(manifest);
+    const candidate = makeValidProposal(manifest);
     const requests: unknown[] = [];
     const client = makeClient(async (request) => {
       requests.push(request);
@@ -223,7 +246,7 @@ describe("offline compiler transports", () => {
 
   it("does not retry semantic policy failures", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
-    const candidate = makeValidCandidate(manifest);
+    const candidate = makeValidProposal(manifest);
     candidate.assumptions[0] = "The system is proven for every execution.";
     let calls = 0;
     const client = makeClient(async () => {
@@ -244,7 +267,7 @@ describe("offline compiler transports", () => {
 
   it("does not retry refusals or authentication failures", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
-    const candidate = makeValidCandidate(manifest);
+    const candidate = makeValidProposal(manifest);
     let refusalCalls = 0;
     const refusalClient = makeClient(async () => {
       refusalCalls += 1;
@@ -410,7 +433,7 @@ describe("offline compiler transports", () => {
 
   it("uses maxRetries 0 and timeout 90000 for both structural attempts", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
-    const candidate = makeValidCandidate(manifest);
+    const candidate = makeValidProposal(manifest);
     const options: unknown[] = [];
     const lifecycle: LiveCompilerLifecycleEvent[] = [];
     let now = 0;

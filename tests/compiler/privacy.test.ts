@@ -9,7 +9,7 @@ import {
   redactSensitiveText,
   serializeCompilerError,
 } from "../../packages/compiler/src/index.ts";
-import { makeValidCandidate } from "./helpers.ts";
+import { makeValidProposal } from "./helpers.ts";
 
 const workspaceRoot = process.cwd();
 
@@ -28,7 +28,7 @@ describe("compiler privacy and secret redaction", () => {
     const output = await compileClaim({
       manifest,
       transport: new FakeCompilerTransport({
-        candidate: ({ manifest: input }) => makeValidCandidate(input),
+        proposal: ({ manifest: input }) => makeValidProposal(input),
       }),
     });
     const serialized = JSON.stringify({ manifest, prompt, output });

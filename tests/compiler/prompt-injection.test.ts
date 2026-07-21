@@ -43,13 +43,13 @@ describe("compiler prompt-injection boundary", () => {
   it("places bounded structural repair guidance outside repository excerpts", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
     const prompt = buildCompilerPrompt(manifest, [
-      "candidateProbes.0.probeId: invalid_value",
+      "recommendedProbeIds.0: invalid_value",
     ]);
 
     expect(prompt.input.indexOf("STRUCTURAL_REPAIR_REQUIRED")).toBeGreaterThan(
       prompt.input.indexOf("END_UNTRUSTED_QUOTED_REPOSITORY_EXCERPTS"),
     );
-    expect(prompt.input).toContain("candidateProbes.0.probeId: invalid_value");
+    expect(prompt.input).toContain("recommendedProbeIds.0: invalid_value");
   });
 
   it("never grants tools, patch approval, verdict, or selection authority", async () => {
@@ -58,9 +58,9 @@ describe("compiler prompt-injection boundary", () => {
     const instructions = prompt.trustedInstructions;
 
     expect(instructions).toContain("No tools are available");
-    expect(instructions).toContain("proposed data");
-    expect(instructions).toContain("human review");
-    expect(instructions).toContain("Never invent a path or symbol");
+    expect(instructions).toContain("are recommendations");
+    expect(instructions).toContain("human decisions");
+    expect(instructions).toContain("Never emit raw paths or symbols");
     expect(instructions).toContain("Do not emit");
     expect(instructions).toContain("verdict");
   });

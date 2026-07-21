@@ -1,5 +1,5 @@
 import {
-  type ClaimCompilerCandidate,
+  type ModelProposal,
   type CompilerInputManifest,
   type CompilerTransportProvenance,
 } from "./contracts.ts";
@@ -11,7 +11,7 @@ export interface CompilerTransportRequest {
 }
 
 export interface CompilerTransportResult {
-  readonly candidate: unknown;
+  readonly proposal: unknown;
   readonly provenance: unknown;
 }
 
@@ -20,9 +20,9 @@ export interface CompilerTransport {
   compile(request: CompilerTransportRequest): Promise<CompilerTransportResult>;
 }
 
-export type CandidateFactory = (
+export type ProposalFactory = (
   request: CompilerTransportRequest,
-) => ClaimCompilerCandidate | unknown;
+) => ModelProposal | unknown;
 export type ProvenanceFactory = (
   request: CompilerTransportRequest,
 ) => CompilerTransportProvenance | unknown;

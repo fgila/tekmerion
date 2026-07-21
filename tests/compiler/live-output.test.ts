@@ -13,7 +13,7 @@ import {
   compileClaim,
   writeLiveCandidateArtifact,
 } from "../../packages/compiler/src/index.ts";
-import { clone, makeValidCandidate } from "./helpers.ts";
+import { clone, makeValidProposal } from "./helpers.ts";
 
 const workspaceRoot = process.cwd();
 const cleanupPaths: string[] = [];
@@ -31,7 +31,7 @@ async function makeSyntheticOutput(): Promise<ClaimCompilerOutput> {
   return compileClaim({
     manifest,
     transport: new FakeCompilerTransport({
-      candidate: ({ manifest: input }) => makeValidCandidate(input),
+      proposal: ({ manifest: input }) => makeValidProposal(input),
     }),
   });
 }

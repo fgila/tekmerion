@@ -4,7 +4,7 @@ import {
   PROMPT_TEMPLATE_VERSION,
 } from "./registry.ts";
 import {
-  type CandidateFactory,
+  type ProposalFactory,
   type CompilerTransport,
   type CompilerTransportRequest,
   type CompilerTransportResult,
@@ -13,14 +13,14 @@ import {
 
 export class FakeCompilerTransport implements CompilerTransport {
   readonly mode = "synthetic-test" as const;
-  readonly #candidateFactory: CandidateFactory;
+  readonly #proposalFactory: ProposalFactory;
   readonly #provenanceFactory: ProvenanceFactory;
 
   constructor(input: {
-    readonly candidate: CandidateFactory;
+    readonly proposal: ProposalFactory;
     readonly provenance?: ProvenanceFactory;
   }) {
-    this.#candidateFactory = input.candidate;
+    this.#proposalFactory = input.proposal;
     this.#provenanceFactory =
       input.provenance ??
       ((request) => ({
@@ -48,7 +48,7 @@ export class FakeCompilerTransport implements CompilerTransport {
     request: CompilerTransportRequest,
   ): Promise<CompilerTransportResult> {
     return {
-      candidate: this.#candidateFactory(request),
+      proposal: this.#proposalFactory(request),
       provenance: this.#provenanceFactory(request),
     };
   }

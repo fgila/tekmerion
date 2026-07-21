@@ -7,7 +7,7 @@ import {
   compileClaim,
   validateClaimCompilerOutput,
 } from "../../packages/compiler/src/index.ts";
-import { clone, makeValidCandidate, reseal } from "./helpers.ts";
+import { clone, makeValidProposal, reseal } from "./helpers.ts";
 
 const workspaceRoot = process.cwd();
 let validOutput: ClaimCompilerOutput;
@@ -17,105 +17,64 @@ beforeEach(async () => {
   validOutput = await compileClaim({
     manifest,
     transport: new FakeCompilerTransport({
-      candidate: ({ manifest: input }) => makeValidCandidate(input),
+      proposal: ({ manifest: input }) => makeValidProposal(input),
     }),
   });
 });
 
-async function expectSemanticFailure(
+async function expectDeterministicMismatch(
   output: ClaimCompilerOutput,
-  detail: string,
 ): Promise<void> {
   const manifest = await buildCompilerInputManifest(workspaceRoot);
-  try {
-    validateClaimCompilerOutput(reseal(output), manifest);
-  } catch (error) {
-    expect(error).toMatchObject({
+  expect(() =>
+    validateClaimCompilerOutput(reseal(output), manifest),
+  ).toThrowError(
+    expect.objectContaining({
       code: "COMPILER_SEMANTIC_VALIDATION_FAILED",
-    });
-    expect(
-      (error as { readonly details: readonly string[] }).details.join(" "),
-    ).toContain(detail);
-  }
+      details: expect.arrayContaining([
+        "ClaimCompilerOutput differs from deterministic proposal assembly",
+      ]),
+    }),
+  );
 }
 
 describe("local claim compiler semantic policy", () => {
-  it("accepts the exact A01-A07, Q01-Q12, and R01-R10 universe", async () => {
+  it("accepts a deterministically assembled meaningful subset", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
 
     expect(validateClaimCompilerOutput(validOutput, manifest)).toEqual(
       validOutput,
     );
+    expect(validOutput.candidatePredicates).toHaveLength(5);
+    expect(validOutput.candidateProbes).toHaveLength(7);
   });
 
-  it("rejects changed normative predicate dependencies", async () => {
-    const output = clone(validOutput);
-    output.candidatePredicates[4]!.requiredProbeIds = ["Q05"];
+  it("rejects changes to canonical predicate evaluator or dependencies", async () => {
+    const dependency = clone(validOutput);
+    dependency.candidatePredicates[0]!.requiredProbeIds = ["Q05"];
+    await expectDeterministicMismatch(dependency);
 
-    await expectSemanticFailure(output, "normative probe dependencies");
+    const evaluator = clone(validOutput);
+    evaluator.candidatePredicates[0]!.evaluatorId = "approval_id_equal";
+    await expectDeterministicMismatch(evaluator);
   });
 
-  it("rejects invented probe obligation semantics", async () => {
+  it("rejects changes to canonical probe definitions or coverage", async () => {
     const output = clone(validOutput);
     output.candidateProbes[0]!.obligationIds = ["A07"];
 
-    await expectSemanticFailure(output, "obligation semantics");
+    await expectDeterministicMismatch(output);
   });
 
-  it("rejects duplicate canonical candidate IDs", async () => {
-    const output = clone(validOutput);
-    output.candidateProbes[1]!.probeId = "Q01";
+  it("rejects physical mapping or fixed patch-policy changes", async () => {
+    const mapping = clone(validOutput);
+    mapping.codeMappings[0]!.path = "packages/compiler/src/compiler.ts";
+    await expectDeterministicMismatch(mapping);
 
-    await expectSemanticFailure(output, "bounded canonical Q01-Q12 universe");
-  });
-
-  it("rejects code mappings that do not resolve in the approved symbol index", async () => {
-    const output = clone(validOutput);
-    output.codeMappings[0]!.symbol = "symbolDoesNotExist";
-
-    await expectSemanticFailure(output, "does not resolve");
-  });
-
-  it("rejects widened patch paths and unknown target symbols", async () => {
-    const output = clone(validOutput);
-    output.patchIntent.allowedPaths = [
-      ...output.patchIntent.allowedPaths,
-      "docs/**",
-    ];
-    output.patchIntent.targetSymbols = ["SYM-NOT-APPROVED"];
-
-    await expectSemanticFailure(output, "approved path");
-  });
-
-  it("rejects prohibited overclaims and executable content", async () => {
-    const overclaim = clone(validOutput);
-    overclaim.assumptions[0] =
-      "The system is proven for every future execution.";
-
-    const globalMinimum = clone(validOutput);
-    globalMinimum.assumptions[0] = "This is the globally minimal surface.";
-    await expectSemanticFailure(globalMinimum, "prohibited overclaim");
-
-    const heldOut = clone(validOutput);
-    heldOut.assumptions[0] = "Held-out validation has passed.";
-    await expectSemanticFailure(heldOut, "prohibited overclaim");
-    await expectSemanticFailure(overclaim, "prohibited overclaim");
-
-    const command = clone(validOutput);
-    command.patchIntent.requiredFutureTests[0] = "npm install unsafe-package";
-    await expectSemanticFailure(command, "command string");
-
-    const hiddenSource = clone(validOutput);
-    hiddenSource.limitations[0] = "```ts\nconst forbidden = true;";
-    await expectSemanticFailure(hiddenSource, "command string");
-  });
-
-  it("rejects raw prompt or raw manifest evidence proposals", async () => {
-    const output = clone(validOutput);
-    output.candidatePredicates[0]!.deterministicSemantics =
-      "Compare the raw action manifest at the verifier boundary.";
-
-    await expectSemanticFailure(output, "prohibited raw content");
+    const patchPolicy = clone(validOutput);
+    patchPolicy.patchIntent.allowedPaths.push("docs/**");
+    patchPolicy.patchIntent.prohibitedModifications = ["model-defined-policy"];
+    await expectDeterministicMismatch(patchPolicy);
   });
 
   it("keeps volatile provenance outside the semantic digest", () => {
@@ -140,7 +99,7 @@ describe("local claim compiler semantic policy", () => {
     );
   });
 
-  it("rejects candidate tampering without a matching semantic digest", async () => {
+  it("rejects output tampering without a matching semantic digest", async () => {
     const output = clone(validOutput);
     output.assumptions[0] = "A changed bounded assumption.";
     const manifest = await buildCompilerInputManifest(workspaceRoot);

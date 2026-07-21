@@ -1,13 +1,15 @@
 export const COMPILER_INPUT_SCHEMA_VERSION =
   "tekmerion.compiler-input/1.0" as const;
 export const CLAIM_COMPILER_OUTPUT_SCHEMA_VERSION =
-  "tekmerion.claim-compiler-output/1.0" as const;
+  "tekmerion.claim-compiler-output/1.1" as const;
+export const MODEL_PROPOSAL_SCHEMA_VERSION =
+  "tekmerion.model-proposal/1.0" as const;
 export const COMPILER_PROVENANCE_SCHEMA_VERSION =
   "tekmerion.compiler-provenance/1.0" as const;
 export const SYMBOL_INDEX_SCHEMA_VERSION =
   "tekmerion.compiler-symbol-index/1.0" as const;
 export const PROMPT_TEMPLATE_VERSION =
-  "tekmerion.claim-compiler-prompt/1.0" as const;
+  "tekmerion.claim-compiler-prompt/1.1" as const;
 export const FORMAL_MODEL_VERSION = "1.0" as const;
 export const CLAIM_ID = "tekmerion.hero-approval-bound-execution/1.0" as const;
 export const HERO_GUARANTEE =
@@ -237,6 +239,98 @@ export const canonicalPredicateRegistry = Object.freeze([
   },
 ] as const);
 
+export const codeMappingIds = [
+  "M01",
+  "M02",
+  "M03",
+  "M04",
+  "M05",
+  "M06",
+  "M07",
+  "M08",
+  "M09",
+  "M10",
+  "M11",
+  "M12",
+] as const;
+
+export const canonicalCodeMappingRegistry = Object.freeze([
+  {
+    mappingId: "M01",
+    stableSymbolId: "SYM-ACTION-DIGEST-CONTEXT",
+    intendedInstrumentationBoundary: "executor-action",
+  },
+  {
+    mappingId: "M02",
+    stableSymbolId: "SYM-APPROVED-ACTION-PROJECTION",
+    intendedInstrumentationBoundary: "approval-scope",
+  },
+  {
+    mappingId: "M03",
+    stableSymbolId: "SYM-APPROVAL-LEDGER",
+    intendedInstrumentationBoundary: "approval-identity",
+  },
+  {
+    mappingId: "M04",
+    stableSymbolId: "SYM-WORKFLOW-EXECUTION",
+    intendedInstrumentationBoundary: "freshness",
+  },
+  {
+    mappingId: "M05",
+    stableSymbolId: "SYM-TOOL-ADAPTER",
+    intendedInstrumentationBoundary: "tool-invocation",
+  },
+  {
+    mappingId: "M06",
+    stableSymbolId: "SYM-STATE-PROJECTION",
+    intendedInstrumentationBoundary: "state-projection",
+  },
+  {
+    mappingId: "M07",
+    stableSymbolId: "SYM-BASELINE-OBSERVER",
+    intendedInstrumentationBoundary: "telemetry-emission",
+  },
+  {
+    mappingId: "M08",
+    stableSymbolId: "SYM-SELECTED-OBSERVER",
+    intendedInstrumentationBoundary: "telemetry-emission",
+  },
+  {
+    mappingId: "M09",
+    stableSymbolId: "SYM-JSONL-EXPORTER",
+    intendedInstrumentationBoundary: "telemetry-emission",
+  },
+  {
+    mappingId: "M10",
+    stableSymbolId: "SYM-R05-COVERAGE",
+    intendedInstrumentationBoundary: "predicate-registry",
+  },
+  {
+    mappingId: "M11",
+    stableSymbolId: "SYM-R05-EVALUATOR",
+    intendedInstrumentationBoundary: "predicate-registry",
+  },
+  {
+    mappingId: "M12",
+    stableSymbolId: "SYM-VERDICT-AGGREGATOR",
+    intendedInstrumentationBoundary: "verdict-aggregation",
+  },
+] as const);
+
+export const testIntentIds = ["T01", "T02"] as const;
+export const canonicalTestIntentRegistry = Object.freeze([
+  {
+    testIntentId: "T01",
+    description:
+      "Exercise missing, mismatching, malformed, and valid normalized evidence.",
+  },
+  {
+    testIntentId: "T02",
+    description:
+      "Confirm prohibited evidence categories are absent from exported evidence.",
+  },
+] as const);
+
 export const requiredRejectedAlternativeIds = [
   "raw-approved-executed-manifests",
   "raw-user-prompt",
@@ -268,3 +362,5 @@ export type ObligationId = (typeof obligationIds)[number];
 export type ProbeId = (typeof probeIds)[number];
 export type PredicateId = (typeof predicateIds)[number];
 export type SupportedEvaluatorId = (typeof supportedEvaluatorIds)[number];
+export type CodeMappingId = (typeof codeMappingIds)[number];
+export type TestIntentId = (typeof testIntentIds)[number];

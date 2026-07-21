@@ -1,6 +1,7 @@
+import { assembleClaimCompilerCandidate } from "./assembler.ts";
 import {
-  claimCompilerCandidateSchema,
   compilerTransportProvenanceSchema,
+  modelProposalSchema,
   type ClaimCompilerOutput,
   type CompilerInputManifest,
 } from "./contracts.ts";
@@ -17,18 +18,19 @@ import {
 
 function assembleOutput(
   result: CompilerTransportResult,
+  manifest: CompilerInputManifest,
   expectedMode: CompilerTransport["mode"],
 ): ClaimCompilerOutput {
-  const candidate = claimCompilerCandidateSchema.safeParse(result.candidate);
+  const proposal = modelProposalSchema.safeParse(result.proposal);
   const provenance = compilerTransportProvenanceSchema.safeParse(
     result.provenance,
   );
-  if (!candidate.success || !provenance.success) {
+  if (!proposal.success || !provenance.success) {
     const details = [
-      ...(candidate.success
+      ...(proposal.success
         ? []
-        : candidate.error.issues.map(
-            (issue) => `candidate.${issue.path.join(".")}: ${issue.code}`,
+        : proposal.error.issues.map(
+            (issue) => `proposal.${issue.path.join(".")}: ${issue.code}`,
           )),
       ...(provenance.success
         ? []
@@ -53,11 +55,15 @@ function assembleOutput(
         "Reject the mislabeled candidate and use the matching transport.",
     });
   }
+  const candidate = assembleClaimCompilerCandidate({
+    proposal: proposal.data,
+    manifest,
+  });
   return {
-    ...candidate.data,
+    ...candidate,
     provenance: {
       ...provenance.data,
-      outputSemanticDigest: computeOutputSemanticDigest(candidate.data),
+      outputSemanticDigest: computeOutputSemanticDigest(candidate),
     },
   };
 }
@@ -72,7 +78,7 @@ export async function compileClaim(input: {
     prompt,
   });
   return validateClaimCompilerOutput(
-    assembleOutput(result, input.transport.mode),
+    assembleOutput(result, input.manifest, input.transport.mode),
     input.manifest,
   );
 }

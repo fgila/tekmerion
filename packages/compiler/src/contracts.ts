@@ -10,14 +10,17 @@ import {
   MAX_COMPILER_MAPPINGS,
   MAX_COMPILER_PREDICATES,
   MAX_COMPILER_PROBES,
+  MODEL_PROPOSAL_SCHEMA_VERSION,
   OPENAI_MODEL,
   PROMPT_TEMPLATE_VERSION,
   SYMBOL_INDEX_SCHEMA_VERSION,
+  codeMappingIds,
   obligationIds,
   predicateIds,
   probeIds,
   requiredRejectedAlternativeIds,
   supportedEvaluatorIds,
+  testIntentIds,
 } from "./registry.ts";
 
 const boundedText = (maximum = 600) => z.string().min(1).max(maximum);
@@ -29,6 +32,8 @@ export const obligationIdSchema = z.enum(obligationIds);
 export const probeIdSchema = z.enum(probeIds);
 export const predicateIdSchema = z.enum(predicateIds);
 export const supportedEvaluatorIdSchema = z.enum(supportedEvaluatorIds);
+export const codeMappingIdSchema = z.enum(codeMappingIds);
+export const testIntentIdSchema = z.enum(testIntentIds);
 
 export const symbolIndexEntrySchema = z
   .object({
@@ -166,6 +171,14 @@ export type CompilerInputManifest = z.infer<typeof compilerInputManifestSchema>;
 export type SymbolIndexEntry = z.infer<typeof symbolIndexEntrySchema>;
 export type SourceExcerpt = z.infer<typeof sourceExcerptSchema>;
 
+export const modelClaimSpecProposalSchema = z
+  .object({
+    operationalInterpretation: boundedText(1_200),
+    boundedAssumptions: uniqueBoundedTextArray(12, 300).min(1),
+    explicitLimitations: uniqueBoundedTextArray(12, 300).min(1),
+  })
+  .strict();
+
 export const claimSpecProposalSchema = z
   .object({
     claimId: z.literal(CLAIM_ID),
@@ -271,6 +284,78 @@ export const rejectedAlternativeSchema = z
   })
   .strict();
 
+function uniqueIdArray<T extends z.ZodType>(schema: T, maximumItems: number) {
+  return z
+    .array(schema)
+    .min(1)
+    .max(maximumItems)
+    .superRefine((values, context) => {
+      const seen = new Set<unknown>();
+      for (const [index, value] of values.entries()) {
+        if (seen.has(value)) {
+          context.addIssue({
+            code: "custom",
+            path: [index],
+            message: "Duplicate IDs are not allowed.",
+          });
+        }
+        seen.add(value);
+      }
+    });
+}
+
+export const modelObligationMappingSchema = z
+  .object({
+    obligationId: obligationIdSchema,
+    recommendedPredicateIds: uniqueIdArray(predicateIdSchema, 4),
+    rationale: boundedText(500),
+  })
+  .strict();
+
+export const codeMappingRecommendationSchema = z
+  .object({
+    codeMappingId: codeMappingIdSchema,
+    rationale: boundedText(500),
+  })
+  .strict();
+
+export const modelPatchIntentSchema = z
+  .object({
+    codeMappingIds: uniqueIdArray(codeMappingIdSchema, MAX_COMPILER_MAPPINGS),
+    probeIds: uniqueIdArray(probeIdSchema, MAX_COMPILER_PROBES),
+    predicateIds: uniqueIdArray(predicateIdSchema, MAX_COMPILER_PREDICATES),
+    testIntentIds: uniqueIdArray(testIntentIdSchema, testIntentIds.length),
+  })
+  .strict();
+
+export const modelProposalSchema = z
+  .object({
+    schemaVersion: z.literal(MODEL_PROPOSAL_SCHEMA_VERSION),
+    promptTemplateVersion: z.literal(PROMPT_TEMPLATE_VERSION),
+    claimSpec: modelClaimSpecProposalSchema,
+    obligationMappings: z
+      .array(modelObligationMappingSchema)
+      .length(obligationIds.length),
+    recommendedProbeIds: uniqueIdArray(probeIdSchema, MAX_COMPILER_PROBES),
+    recommendedPredicateIds: uniqueIdArray(
+      predicateIdSchema,
+      MAX_COMPILER_PREDICATES,
+    ),
+    codeMappingRecommendations: z
+      .array(codeMappingRecommendationSchema)
+      .min(1)
+      .max(MAX_COMPILER_MAPPINGS),
+    rejectedAlternatives: z
+      .array(rejectedAlternativeSchema)
+      .length(requiredRejectedAlternativeIds.length),
+    patchIntent: modelPatchIntentSchema,
+    assumptions: uniqueBoundedTextArray(12, 300).min(1),
+    limitations: uniqueBoundedTextArray(12, 300).min(1),
+  })
+  .strict();
+
+export type ModelProposal = z.infer<typeof modelProposalSchema>;
+
 export const patchIntentSchema = z
   .object({
     allowedPaths: z.array(boundedText(180)).min(1).max(10),
@@ -292,6 +377,7 @@ export const claimCompilerCandidateSchema = z
   .object({
     schemaVersion: z.literal(CLAIM_COMPILER_OUTPUT_SCHEMA_VERSION),
     promptTemplateVersion: z.literal(PROMPT_TEMPLATE_VERSION),
+    modelProposal: modelProposalSchema,
     claimSpec: claimSpecProposalSchema,
     obligationMappings: z
       .array(obligationMappingSchema)

@@ -4,7 +4,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 
 import {
-  claimCompilerCandidateSchema,
+  modelProposalSchema,
   type CompilerTransportProvenance,
 } from "./contracts.ts";
 import { CompilerError, redactSensitiveText } from "./errors.ts";
@@ -285,8 +285,8 @@ export class OpenAIResponsesTransport implements CompilerTransport {
           tool_choice: "none",
           text: {
             format: zodTextFormat(
-              claimCompilerCandidateSchema,
-              "tekmerion_claim_compiler_output",
+              modelProposalSchema,
+              "tekmerion_model_proposal",
             ),
           },
         },
@@ -358,11 +358,9 @@ export class OpenAIResponsesTransport implements CompilerTransport {
             "Review the fixed output bound before another live call.",
         });
       }
-      const candidate = claimCompilerCandidateSchema.safeParse(
-        response.output_parsed,
-      );
-      if (!candidate.success) {
-        structuralIssues = candidate.error.issues.map(
+      const proposal = modelProposalSchema.safeParse(response.output_parsed);
+      if (!proposal.success) {
+        structuralIssues = proposal.error.issues.map(
           (issue) => `${issue.path.join(".")}: ${issue.code}`,
         );
         if (attempt === 0) continue;
@@ -394,7 +392,7 @@ export class OpenAIResponsesTransport implements CompilerTransport {
         retryCount: attempt === 0 ? 0 : 1,
         reviewStatus: "pending-human-review",
       };
-      return { candidate: candidate.data, provenance };
+      return { proposal: proposal.data, provenance };
     }
     throw new CompilerError({
       code: "STRUCTURAL_RETRY_EXHAUSTED",
