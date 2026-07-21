@@ -30,6 +30,7 @@ export const compilerErrorCodes = [
   "LIVE_OUTPUT_PATH_REJECTED",
   "LIVE_OUTPUT_WRITE_FAILED",
   "REJECTED_OUTPUT_WRITE_FAILED",
+  "REVIEWED_PROMOTION_FAILED",
 ] as const;
 
 export const compilerErrorCodeSchema = z.enum(compilerErrorCodes);

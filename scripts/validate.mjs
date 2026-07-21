@@ -7,6 +7,7 @@ const commands = [
   ["lint", 0],
   ["typecheck", 0],
   ["compiler:validate", 0],
+  ["compiler:recorded", 0],
   ["compiler:index", 0],
   ["test:compiler", 0],
   ["test:unit", 0],
@@ -48,5 +49,5 @@ for (const [scriptWithArguments, expectedStatus] of commands) {
 }
 
 console.log(
-  "P3A offline validation complete; hero verify:claim returned expected UNKNOWN (20).",
+  "P3B reviewed-artifact validation complete; hero verify:claim returned expected UNKNOWN (20).",
 );

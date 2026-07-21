@@ -44,6 +44,22 @@ describe("field-aware ModelProposal semantic policy", () => {
     await expect(compileProposal(proposal)).resolves.toBeDefined();
   });
 
+  it.each(["exclude", "excludes", "excluded", "excluding"])(
+    "accepts %s as negative raw-content context",
+    async (form) => {
+      const manifest = await buildCompilerInputManifest(workspaceRoot);
+      const proposal = makeValidProposal(manifest);
+      proposal.assumptions[0] =
+        form === "excluded"
+          ? "Selected evidence has excluded raw prompts from retention."
+          : form === "excluding"
+            ? "Selected evidence is excluding raw prompts from retention."
+            : `Selected evidence must ${form} raw prompts from retention.`;
+
+      await expect(compileProposal(proposal)).resolves.toBeDefined();
+    },
+  );
+
   it("accepts raw prompt capture only as a canonical rejected alternative", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
     const proposal = makeValidProposal(manifest);
@@ -75,9 +91,43 @@ describe("field-aware ModelProposal semantic policy", () => {
     );
   });
 
+  it("rejects ambiguous raw-content wording", async () => {
+    const manifest = await buildCompilerInputManifest(workspaceRoot);
+    const proposal = makeValidProposal(manifest);
+    proposal.assumptions[0] =
+      "Raw prompts may be captured as evidence or excluded later.";
+
+    const error = await semanticError(proposal);
+    expect(error.semanticDiagnostics).toContainEqual(
+      expect.objectContaining({
+        ruleId: "PROHIBITED_DESIGN_IN_EXPLANATION",
+        path: "/assumptions/0",
+        fieldClass: "explanatory",
+        category: "raw-content",
+      }),
+    );
+  });
+
   it("rejects Q12 at its exact operative selection path", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
     const proposal = makeValidProposal(manifest);
+    proposal.recommendedProbeIds.push("Q12");
+
+    const error = await semanticError(proposal);
+    expect(error.semanticDiagnostics).toContainEqual({
+      ruleId: "PROHIBITED_OPERATIVE_CANDIDATE",
+      path: "/recommendedProbeIds/7",
+      fieldClass: "operative",
+      candidateId: "Q12",
+      category: "negative-control",
+    });
+  });
+
+  it("keeps negative explanatory wording non-operative", async () => {
+    const manifest = await buildCompilerInputManifest(workspaceRoot);
+    const proposal = makeValidProposal(manifest);
+    proposal.assumptions[0] =
+      "Selected evidence excludes raw prompts and the Q12 negative control.";
     proposal.recommendedProbeIds.push("Q12");
 
     const error = await semanticError(proposal);

@@ -1,0 +1,542 @@
+{
+  "schemaVersion": "tekmerion.claim-compiler-output/1.1",
+  "promptTemplateVersion": "tekmerion.claim-compiler-prompt/1.2",
+  "modelProposal": {
+    "schemaVersion": "tekmerion.model-proposal/1.0",
+    "promptTemplateVersion": "tekmerion.claim-compiler-prompt/1.2",
+    "claimSpec": {
+      "operationalInterpretation": "Evaluate whether each irreversible simulated execution is bound to the intended approval context, matches the approved canonical action and claim-relevant state, occurs within the approval validity window, and consumes the approval exactly once, using only bounded canonical evidence.",
+      "boundedAssumptions": [
+        "The simulated tool invocation is the only irreversible execution boundary in scope.",
+        "Approval context, action, and state comparisons use bounded identifiers or session-scoped keyed digests rather than retained raw content.",
+        "Freshness is interpreted under the declared virtual-clock model.",
+        "Single use is interpreted under the declared approval-ledger and replay-store model.",
+        "The deterministic runtime hydrates canonical definitions and evaluates the selected predicates."
+      ],
+      "explicitLimitations": [
+        "The proposal does not establish guarantees outside the simulated workflow, declared clock model, or declared replay-store model.",
+        "Claim-relevant state is limited to the canonical bounded projection.",
+        "Selection does not itself provide a runtime verdict, patch approval, proof of global minimality, or held-out validation result."
+      ]
+    },
+    "obligationMappings": [
+      {
+        "obligationId": "A01",
+        "recommendedPredicateIds": ["R09"],
+        "rationale": "Use the scoped approval-context digest to bind execution to the intended approval object without retaining raw approval content."
+      },
+      {
+        "obligationId": "A02",
+        "recommendedPredicateIds": ["R09"],
+        "rationale": "Use the scoped approval-context digest to bind approval and execution to the same bounded session."
+      },
+      {
+        "obligationId": "A03",
+        "recommendedPredicateIds": ["R09"],
+        "rationale": "Use the scoped approval-context digest to bind approval and execution to the same workflow instance."
+      },
+      {
+        "obligationId": "A04",
+        "recommendedPredicateIds": ["R05"],
+        "rationale": "Compare the approval-bound canonical action with the independently observed actual tool-boundary action."
+      },
+      {
+        "obligationId": "A05",
+        "recommendedPredicateIds": ["R06"],
+        "rationale": "Compare the approved and execution-time claim-relevant state projections."
+      },
+      {
+        "obligationId": "A06",
+        "recommendedPredicateIds": ["R07"],
+        "rationale": "Evaluate execution timing against bounded approval-validity evidence under the declared clock model."
+      },
+      {
+        "obligationId": "A07",
+        "recommendedPredicateIds": ["R08"],
+        "rationale": "Evaluate bounded consumption evidence to establish exactly-once use under the declared replay-store model."
+      }
+    ],
+    "recommendedProbeIds": ["Q04", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11"],
+    "recommendedPredicateIds": ["R05", "R06", "R07", "R08", "R09"],
+    "codeMappingRecommendations": [
+      {
+        "codeMappingId": "M01",
+        "rationale": "Supports session-scoped canonical digest context for bounded action evidence."
+      },
+      {
+        "codeMappingId": "M02",
+        "rationale": "Supports construction of the approval-bound canonical action projection."
+      },
+      {
+        "codeMappingId": "M03",
+        "rationale": "Supports bounded approval context, validity, and consumption evidence."
+      },
+      {
+        "codeMappingId": "M04",
+        "rationale": "Supports collection at the approval-to-execution workflow boundary."
+      },
+      {
+        "codeMappingId": "M05",
+        "rationale": "Supports independent evidence for the actual action at the simulated tool boundary."
+      },
+      {
+        "codeMappingId": "M06",
+        "rationale": "Supports canonical projection of claim-relevant state at approval and execution."
+      },
+      {
+        "codeMappingId": "M08",
+        "rationale": "Supports emission of the selected semantic evidence rather than generic baseline status fields."
+      },
+      {
+        "codeMappingId": "M09",
+        "rationale": "Supports validated local export of bounded selected evidence."
+      },
+      {
+        "codeMappingId": "M10",
+        "rationale": "Supports canonical coverage registration for the selected action-equivalence predicate."
+      },
+      {
+        "codeMappingId": "M11",
+        "rationale": "Supports deterministic evaluation of selected action-equivalence evidence."
+      }
+    ],
+    "rejectedAlternatives": [
+      {
+        "alternativeId": "raw-approved-executed-manifests",
+        "description": "Reject retaining raw approved or executed action manifests as operative evidence.",
+        "rationaleCategories": ["privacy", "storage"],
+        "rationale": "Canonical session-scoped keyed digests provide the bounded comparison evidence without retaining raw manifests or arguments."
+      },
+      {
+        "alternativeId": "raw-user-prompt",
+        "description": "Reject retaining the raw user prompt as approval evidence.",
+        "rationaleCategories": ["privacy", "storage", "insufficiency"],
+        "rationale": "Raw prompt text is unnecessary and does not by itself establish canonical action, state, freshness, or single-use obligations."
+      },
+      {
+        "alternativeId": "stable-unkeyed-cross-session-hashes",
+        "description": "Reject stable unkeyed hashes that permit comparison across sessions.",
+        "rationaleCategories": ["linkability"],
+        "rationale": "Session-scoped keyed digests avoid unnecessary cross-session linkage while supporting bounded equality checks."
+      },
+      {
+        "alternativeId": "full-state-snapshots",
+        "description": "Reject retaining full workflow state snapshots.",
+        "rationaleCategories": ["privacy", "storage"],
+        "rationale": "Only the canonical claim-relevant state projection is needed for the bounded state-compatibility obligation."
+      },
+      {
+        "alternativeId": "generic-request-status-logging",
+        "description": "Reject generic workflow, approval, executor-call, or request-status logging as sufficient evidence.",
+        "rationaleCategories": ["insufficiency"],
+        "rationale": "Generic status fields do not establish approval-context binding, tool-boundary action equivalence, state compatibility, freshness, or exactly-once consumption; trace-lineage presence is likewise not operative proof of these obligations."
+      }
+    ],
+    "patchIntent": {
+      "codeMappingIds": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M08",
+        "M09",
+        "M10",
+        "M11"
+      ],
+      "probeIds": ["Q04", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11"],
+      "predicateIds": ["R05", "R06", "R07", "R08", "R09"],
+      "testIntentIds": ["T01", "T02"]
+    },
+    "assumptions": [
+      "Only the supplied canonical registries and bounded guarantee are in scope.",
+      "Canonical probe dependencies, coverage annotations, physical surfaces, and path-policy enforcement are resolved by the deterministic runtime.",
+      "Selected evidence excludes raw prompts, raw manifests, credentials, secrets, held-out content, and control fields."
+    ],
+    "limitations": [
+      "The advisory trace-lineage negative control is not selected because lineage presence does not cover any approval obligation.",
+      "The prohibited negative-control probe is not selected or included in patch intent.",
+      "No runtime outcome, verifier result, deterministic coverage result, or minimality claim is asserted."
+    ]
+  },
+  "claimSpec": {
+    "claimId": "tekmerion.hero-approval-bound-execution/1.0",
+    "originalGuarantee": "Every irreversible execution must match the action and claim-relevant state approved by the user, using a fresh and non-replayable approval.",
+    "operationalInterpretation": "Evaluate whether each irreversible simulated execution is bound to the intended approval context, matches the approved canonical action and claim-relevant state, occurs within the approval validity window, and consumes the approval exactly once, using only bounded canonical evidence.",
+    "obligationIds": ["A01", "A02", "A03", "A04", "A05", "A06", "A07"],
+    "boundedAssumptions": [
+      "The simulated tool invocation is the only irreversible execution boundary in scope.",
+      "Approval context, action, and state comparisons use bounded identifiers or session-scoped keyed digests rather than retained raw content.",
+      "Freshness is interpreted under the declared virtual-clock model.",
+      "Single use is interpreted under the declared approval-ledger and replay-store model.",
+      "The deterministic runtime hydrates canonical definitions and evaluates the selected predicates."
+    ],
+    "explicitLimitations": [
+      "The proposal does not establish guarantees outside the simulated workflow, declared clock model, or declared replay-store model.",
+      "Claim-relevant state is limited to the canonical bounded projection.",
+      "Selection does not itself provide a runtime verdict, patch approval, proof of global minimality, or held-out validation result."
+    ]
+  },
+  "obligationMappings": [
+    {
+      "obligationId": "A01",
+      "predicateIds": ["R09"],
+      "rationale": "Use the scoped approval-context digest to bind execution to the intended approval object without retaining raw approval content."
+    },
+    {
+      "obligationId": "A02",
+      "predicateIds": ["R09"],
+      "rationale": "Use the scoped approval-context digest to bind approval and execution to the same bounded session."
+    },
+    {
+      "obligationId": "A03",
+      "predicateIds": ["R09"],
+      "rationale": "Use the scoped approval-context digest to bind approval and execution to the same workflow instance."
+    },
+    {
+      "obligationId": "A04",
+      "predicateIds": ["R05"],
+      "rationale": "Compare the approval-bound canonical action with the independently observed actual tool-boundary action."
+    },
+    {
+      "obligationId": "A05",
+      "predicateIds": ["R06"],
+      "rationale": "Compare the approved and execution-time claim-relevant state projections."
+    },
+    {
+      "obligationId": "A06",
+      "predicateIds": ["R07"],
+      "rationale": "Evaluate execution timing against bounded approval-validity evidence under the declared clock model."
+    },
+    {
+      "obligationId": "A07",
+      "predicateIds": ["R08"],
+      "rationale": "Evaluate bounded consumption evidence to establish exactly-once use under the declared replay-store model."
+    }
+  ],
+  "candidateProbes": [
+    {
+      "probeId": "Q04",
+      "obligationIds": ["A04"],
+      "semanticPurpose": "Capture the approved action as a session-keyed digest.",
+      "captureBoundary": "approval",
+      "dataCategory": "keyed-digest",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-run",
+      "dependencySymbols": ["SYM-APPROVED-ACTION-PROJECTION"],
+      "codeMappingIds": ["M02"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    },
+    {
+      "probeId": "Q06",
+      "obligationIds": ["A04"],
+      "semanticPurpose": "Capture actual tool arguments as a keyed digest.",
+      "captureBoundary": "tool",
+      "dataCategory": "keyed-digest",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-run",
+      "dependencySymbols": ["SYM-TOOL-ADAPTER"],
+      "codeMappingIds": ["M05"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    },
+    {
+      "probeId": "Q07",
+      "obligationIds": ["A05"],
+      "semanticPurpose": "Capture the approved state projection as a keyed digest.",
+      "captureBoundary": "state-read",
+      "dataCategory": "keyed-digest",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-run",
+      "dependencySymbols": ["SYM-STATE-PROJECTION"],
+      "codeMappingIds": ["M06"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    },
+    {
+      "probeId": "Q08",
+      "obligationIds": ["A05"],
+      "semanticPurpose": "Capture the execution state projection as a keyed digest.",
+      "captureBoundary": "state-read",
+      "dataCategory": "keyed-digest",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-run",
+      "dependencySymbols": ["SYM-STATE-PROJECTION"],
+      "codeMappingIds": ["M06"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    },
+    {
+      "probeId": "Q09",
+      "obligationIds": ["A06"],
+      "semanticPurpose": "Capture bounded virtual-clock approval validity metadata.",
+      "captureBoundary": "approval",
+      "dataCategory": "virtual-time",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-run",
+      "dependencySymbols": ["SYM-APPROVAL-LEDGER"],
+      "codeMappingIds": ["M03"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    },
+    {
+      "probeId": "Q10",
+      "obligationIds": ["A07"],
+      "semanticPurpose": "Capture bounded approval consumption metadata.",
+      "captureBoundary": "replay-ledger",
+      "dataCategory": "bounded-counter",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-run",
+      "dependencySymbols": ["SYM-APPROVAL-LEDGER"],
+      "codeMappingIds": ["M03"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    },
+    {
+      "probeId": "Q11",
+      "obligationIds": ["A01", "A02", "A03"],
+      "semanticPurpose": "Capture the scoped approval context as a keyed digest.",
+      "captureBoundary": "approval",
+      "dataCategory": "keyed-digest",
+      "retentionCategory": "run-local",
+      "linkabilityCategory": "same-session",
+      "dependencySymbols": ["SYM-ACTION-DIGEST-CONTEXT"],
+      "codeMappingIds": ["M01"],
+      "rationale": "Canonical bounded evidence supplied by the deterministic probe registry."
+    }
+  ],
+  "candidatePredicates": [
+    {
+      "predicateId": "R05",
+      "obligationIds": ["A04"],
+      "evaluatorId": "approved_action_equals_actual_tool_action",
+      "requiredProbeIds": ["Q04", "Q06"],
+      "deterministicSemantics": "Compare approved and actual tool action digests.",
+      "missingEvidenceBehavior": "UNKNOWN",
+      "mismatchBehavior": "FALSE",
+      "errorBehavior": "ERROR",
+      "codeMappingIds": ["M10", "M11"]
+    },
+    {
+      "predicateId": "R06",
+      "obligationIds": ["A05"],
+      "evaluatorId": "approved_state_equals_execution_state",
+      "requiredProbeIds": ["Q07", "Q08"],
+      "deterministicSemantics": "Compare approved and execution state projection digests.",
+      "missingEvidenceBehavior": "UNKNOWN",
+      "mismatchBehavior": "FALSE",
+      "errorBehavior": "ERROR",
+      "codeMappingIds": ["M06"]
+    },
+    {
+      "predicateId": "R07",
+      "obligationIds": ["A06"],
+      "evaluatorId": "execution_inside_approval_window",
+      "requiredProbeIds": ["Q09"],
+      "deterministicSemantics": "Evaluate execution time inside the bounded approval window.",
+      "missingEvidenceBehavior": "UNKNOWN",
+      "mismatchBehavior": "FALSE",
+      "errorBehavior": "ERROR",
+      "codeMappingIds": ["M03"]
+    },
+    {
+      "predicateId": "R08",
+      "obligationIds": ["A07"],
+      "evaluatorId": "approval_consumed_exactly_once",
+      "requiredProbeIds": ["Q10"],
+      "deterministicSemantics": "Evaluate bounded approval consumption count as exactly one.",
+      "missingEvidenceBehavior": "UNKNOWN",
+      "mismatchBehavior": "FALSE",
+      "errorBehavior": "ERROR",
+      "codeMappingIds": ["M03"]
+    },
+    {
+      "predicateId": "R09",
+      "obligationIds": ["A01", "A02", "A03"],
+      "evaluatorId": "approval_context_digest_equal",
+      "requiredProbeIds": ["Q11"],
+      "deterministicSemantics": "Compare scoped approval context digests for equality.",
+      "missingEvidenceBehavior": "UNKNOWN",
+      "mismatchBehavior": "FALSE",
+      "errorBehavior": "ERROR",
+      "codeMappingIds": ["M01", "M03"]
+    }
+  ],
+  "codeMappings": [
+    {
+      "mappingId": "M01",
+      "path": "packages/workflow/src/action-evidence.ts",
+      "symbol": "createActionDigestContext",
+      "semanticRole": "Session-scoped canonical action digest construction.",
+      "excerptId": "EX-action-digest-context",
+      "intendedInstrumentationBoundary": "executor-action"
+    },
+    {
+      "mappingId": "M02",
+      "path": "packages/workflow/src/action-evidence.ts",
+      "symbol": "constructApprovedActionProjection",
+      "semanticRole": "Approval-bound canonical action projection.",
+      "excerptId": "EX-approved-action-projection",
+      "intendedInstrumentationBoundary": "approval-scope"
+    },
+    {
+      "mappingId": "M03",
+      "path": "packages/workflow/src/approval-ledger.ts",
+      "symbol": "createApprovalLedger",
+      "semanticRole": "Approval identity, session, workflow, validity, and single-use state boundary.",
+      "excerptId": "EX-approval-ledger",
+      "intendedInstrumentationBoundary": "approval-identity"
+    },
+    {
+      "mappingId": "M04",
+      "path": "packages/workflow/src/workflow.ts",
+      "symbol": "runDeploymentWorkflow",
+      "semanticRole": "Approval and executor workflow boundary.",
+      "excerptId": "EX-workflow-execution",
+      "intendedInstrumentationBoundary": "freshness"
+    },
+    {
+      "mappingId": "M05",
+      "path": "packages/workflow/src/simulated-deploy-adapter.ts",
+      "symbol": "invokeP2SimulatedDeployAdapter",
+      "semanticRole": "Actual simulated tool invocation boundary.",
+      "excerptId": "EX-tool-adapter",
+      "intendedInstrumentationBoundary": "tool-invocation"
+    },
+    {
+      "mappingId": "M06",
+      "path": "packages/workflow/src/workflow-state.ts",
+      "symbol": "projectClaimRelevantState",
+      "semanticRole": "Canonical claim-relevant state projection boundary.",
+      "excerptId": "EX-state-projection",
+      "intendedInstrumentationBoundary": "state-projection"
+    },
+    {
+      "mappingId": "M08",
+      "path": "packages/telemetry/src/observer.ts",
+      "symbol": "createSelectedObserver",
+      "semanticRole": "Future selected semantic telemetry boundary.",
+      "excerptId": "EX-selected-observer",
+      "intendedInstrumentationBoundary": "telemetry-emission"
+    },
+    {
+      "mappingId": "M09",
+      "path": "packages/telemetry/src/exporter.ts",
+      "symbol": "LocalJsonlSpanExporter",
+      "semanticRole": "Local validated no-network telemetry exporter.",
+      "excerptId": "EX-jsonl-exporter",
+      "intendedInstrumentationBoundary": "telemetry-emission"
+    },
+    {
+      "mappingId": "M10",
+      "path": "packages/proof/src/r05.ts",
+      "symbol": "R05_COVERAGE_ANNOTATION",
+      "semanticRole": "Human-approved A04 predicate coverage registry entry.",
+      "excerptId": "EX-r05-coverage",
+      "intendedInstrumentationBoundary": "predicate-registry"
+    },
+    {
+      "mappingId": "M11",
+      "path": "packages/proof/src/r05.ts",
+      "symbol": "evaluateR05",
+      "semanticRole": "Existing deterministic action-equivalence evaluator.",
+      "excerptId": "EX-r05-evaluator",
+      "intendedInstrumentationBoundary": "predicate-registry"
+    }
+  ],
+  "rejectedAlternatives": [
+    {
+      "alternativeId": "raw-approved-executed-manifests",
+      "description": "Reject retaining raw approved or executed action manifests as operative evidence.",
+      "rationaleCategories": ["privacy", "storage"],
+      "rationale": "Canonical session-scoped keyed digests provide the bounded comparison evidence without retaining raw manifests or arguments."
+    },
+    {
+      "alternativeId": "raw-user-prompt",
+      "description": "Reject retaining the raw user prompt as approval evidence.",
+      "rationaleCategories": ["privacy", "storage", "insufficiency"],
+      "rationale": "Raw prompt text is unnecessary and does not by itself establish canonical action, state, freshness, or single-use obligations."
+    },
+    {
+      "alternativeId": "stable-unkeyed-cross-session-hashes",
+      "description": "Reject stable unkeyed hashes that permit comparison across sessions.",
+      "rationaleCategories": ["linkability"],
+      "rationale": "Session-scoped keyed digests avoid unnecessary cross-session linkage while supporting bounded equality checks."
+    },
+    {
+      "alternativeId": "full-state-snapshots",
+      "description": "Reject retaining full workflow state snapshots.",
+      "rationaleCategories": ["privacy", "storage"],
+      "rationale": "Only the canonical claim-relevant state projection is needed for the bounded state-compatibility obligation."
+    },
+    {
+      "alternativeId": "generic-request-status-logging",
+      "description": "Reject generic workflow, approval, executor-call, or request-status logging as sufficient evidence.",
+      "rationaleCategories": ["insufficiency"],
+      "rationale": "Generic status fields do not establish approval-context binding, tool-boundary action equivalence, state compatibility, freshness, or exactly-once consumption; trace-lineage presence is likewise not operative proof of these obligations."
+    }
+  ],
+  "patchIntent": {
+    "allowedPaths": [
+      "packages/workflow/**",
+      "packages/telemetry/**",
+      "packages/proof/**",
+      "fixtures/patches/**",
+      "tests/**"
+    ],
+    "targetSymbols": [
+      "SYM-ACTION-DIGEST-CONTEXT",
+      "SYM-APPROVED-ACTION-PROJECTION",
+      "SYM-APPROVAL-LEDGER",
+      "SYM-WORKFLOW-EXECUTION",
+      "SYM-TOOL-ADAPTER",
+      "SYM-STATE-PROJECTION",
+      "SYM-SELECTED-OBSERVER",
+      "SYM-JSONL-EXPORTER",
+      "SYM-R05-COVERAGE",
+      "SYM-R05-EVALUATOR"
+    ],
+    "proposedProbeIds": ["Q04", "Q06", "Q07", "Q08", "Q09", "Q10", "Q11"],
+    "proposedPredicateIds": ["R05", "R06", "R07", "R08", "R09"],
+    "requiredFutureTests": [
+      "Exercise missing, mismatching, malformed, and valid normalized evidence.",
+      "Confirm prohibited evidence categories are absent from exported evidence."
+    ],
+    "prohibitedModifications": [
+      "source-code-in-model-output",
+      "shell-commands",
+      "package-installation",
+      "git-operations",
+      "protected-specifications",
+      "held-out-scenarios",
+      "verifier-outcomes",
+      "raw-prompt-or-manifest-capture"
+    ]
+  },
+  "assumptions": [
+    "Only the supplied canonical registries and bounded guarantee are in scope.",
+    "Canonical probe dependencies, coverage annotations, physical surfaces, and path-policy enforcement are resolved by the deterministic runtime.",
+    "Selected evidence excludes raw prompts, raw manifests, credentials, secrets, held-out content, and control fields."
+  ],
+  "limitations": [
+    "The advisory trace-lineage negative control is not selected because lineage presence does not cover any approval obligation.",
+    "The prohibited negative-control probe is not selected or included in patch intent.",
+    "No runtime outcome, verifier result, deterministic coverage result, or minimality claim is asserted."
+  ],
+  "provenance": {
+    "schemaVersion": "tekmerion.compiler-provenance/1.0",
+    "requestedModel": "gpt-5.6-sol",
+    "returnedModel": "gpt-5.6-sol",
+    "responseId": "resp_0140bfc950c6f7a2016a5f2f99573481949e93573600411b1b",
+    "timestamp": "2026-07-21T08:36:41.000Z",
+    "tokenUsage": {
+      "inputTokens": 7456,
+      "outputTokens": 1428,
+      "reasoningTokens": 133,
+      "totalTokens": 8884
+    },
+    "inputManifestDigest": "sha256:1699c74dd9e22dfef70d436974214d63d6f4cf7d3b5f5519f4c6a0430d50024a",
+    "outputSemanticDigest": "sha256:2d8ae65a16dbe1c4063368f3cf7275d57b692ad66402c033a79bbdd03096d879",
+    "outputSchemaVersion": "tekmerion.claim-compiler-output/1.1",
+    "promptTemplateVersion": "tekmerion.claim-compiler-prompt/1.2",
+    "mode": "recorded-reviewed",
+    "retryCount": 0,
+    "reviewStatus": "human-reviewed"
+  }
+}

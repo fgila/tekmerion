@@ -107,7 +107,7 @@ function explanatoryFields(proposal: ModelProposal): TextField[] {
 }
 
 const rejectedLanguagePattern =
-  /\b(?:do not|does not|must not|never|reject(?:ed|ing|s)?|avoid(?:ed|ing|s)?|prohibit(?:ed|ing|s)?|would violate|not required|unnecessary|instead of|without (?:capturing|retaining|using))\b/iu;
+  /\b(?:do not|does not|must not|never|reject(?:ed|ing|s)?|avoid(?:ed|ing|s)?|prohibit(?:ed|ing|s)?|exclud(?:e|es|ed|ing)|would violate|not required|unnecessary|instead of|without (?:capturing|retaining|using))\b/iu;
 
 const rawDesignPatterns = [
   /\braw (?:user )?prompts?\b/iu,
@@ -208,16 +208,23 @@ function scanTextField(field: TextField): SemanticDiagnostic[] {
     if (rule.patterns.some((pattern) => pattern.test(field.value)))
       diagnostics.push(textDiagnostic(field, rule.ruleId, rule.category));
   }
-  const rejectedContext =
+  const rejectedLanguageMatch = rejectedLanguagePattern.exec(field.value);
+  const rawDesignMatches = rawDesignPatterns
+    .map((pattern) => pattern.exec(field.value))
+    .filter((match): match is RegExpExecArray => match !== null);
+  const rejectedRawDesignContext =
     field.fieldClass === "rejected-alternative" ||
-    rejectedLanguagePattern.test(field.value);
-  if (
-    !rejectedContext &&
-    rawDesignPatterns.some((pattern) => pattern.test(field.value))
-  )
+    (rejectedLanguageMatch !== null &&
+      rawDesignMatches.every(
+        (rawMatch) => rejectedLanguageMatch.index < rawMatch.index,
+      ));
+  if (!rejectedRawDesignContext && rawDesignMatches.length > 0)
     diagnostics.push(
       textDiagnostic(field, "PROHIBITED_DESIGN_IN_EXPLANATION", "raw-content"),
     );
+  const rejectedContext =
+    field.fieldClass === "rejected-alternative" ||
+    rejectedLanguageMatch !== null;
   if (
     !rejectedContext &&
     overclaimPatterns.some((pattern) => pattern.test(field.value))

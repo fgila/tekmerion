@@ -30,6 +30,7 @@
     "experiment:baseline": "tsx scripts/run-baseline.ts",
     "compiler:index": "tsx scripts/compiler-cli.ts index",
     "compiler:validate": "tsx scripts/compiler-cli.ts validate",
+    "compiler:promote-reviewed": "tsx scripts/compiler-cli.ts promote-reviewed",
     "compiler:recorded": "tsx scripts/compiler-cli.ts recorded",
     "compiler:live": "tsx scripts/compiler-cli.ts live",
     "format": "prettier --write package.json tsconfig.json tsconfig.base.json prettier.config.mjs eslint.config.mjs vitest.config.ts apps packages scripts tests experiments/scenarios/synthesis/catalog.json experiments/scenarios/controls/already-testable.json",

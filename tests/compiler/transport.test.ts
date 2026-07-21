@@ -182,9 +182,11 @@ describe("offline compiler transports", () => {
     });
   });
 
-  it("reports the intentional absence of a reviewed fixture", async () => {
+  it("reports absence for a workspace without a reviewed fixture", async () => {
     const manifest = await buildCompilerInputManifest(workspaceRoot);
-    const transport = new RecordedCompilerTransport({ workspaceRoot });
+    const transport = new RecordedCompilerTransport({
+      workspaceRoot: `${workspaceRoot}/.missing-recorded-fixture-test`,
+    });
 
     await expect(compileClaim({ manifest, transport })).rejects.toMatchObject({
       code: "RECORDED_ARTIFACT_NOT_AVAILABLE",

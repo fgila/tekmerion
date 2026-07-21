@@ -70,14 +70,18 @@ function liveRejectedTransport(): CompilerTransport {
 }
 
 describe("compiler CLI exit contracts", () => {
-  it("returns the stable expected-unavailable recorded contract", () => {
+  it("validates the human-reviewed recorded artifact without a key", () => {
     const result = run("recorded");
+    const output = JSON.parse(result.stdout) as Record<string, unknown>;
 
-    expect(result.status).toBe(20);
-    expect(JSON.parse(result.stderr)).toMatchObject({
-      code: "RECORDED_ARTIFACT_NOT_AVAILABLE",
+    expect(result.status).toBe(0);
+    expect(output).toMatchObject({
+      status: "RECORDED_COMPILER_ARTIFACT_VALID",
+      mode: "recorded-reviewed",
+      outputSemanticDigest:
+        "sha256:2d8ae65a16dbe1c4063368f3cf7275d57b692ad66402c033a79bbdd03096d879",
     });
-    expect(result.stdout).toBe("");
+    expect(result.stderr).toBe("");
   });
 
   it("validates offline without a key or live call", () => {

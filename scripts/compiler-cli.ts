@@ -13,6 +13,7 @@ import {
   buildCompilerInputManifest,
   buildCompilerPrompt,
   compileClaim,
+  promoteReviewedProposal,
   assertLiveCandidateOutputPath,
   serializeCompilerError,
   writeLiveCandidateArtifact,
@@ -181,7 +182,8 @@ function exitCode(error: CompilerError): number {
     error.code === "SYMBOL_INDEX_INVALID" ||
     error.code === "SYMBOL_NOT_FOUND" ||
     error.code === "LIVE_OUTPUT_PATH_REJECTED" ||
-    error.code === "OPENAI_API_KEY_MISSING"
+    error.code === "OPENAI_API_KEY_MISSING" ||
+    error.code === "REVIEWED_PROMOTION_FAILED"
   ) {
     return 30;
   }
@@ -224,6 +226,25 @@ async function main(): Promise<void> {
       ),
       liveCallPerformed: false,
       heldOutContentIncluded: false,
+    });
+    return;
+  }
+  if (command === "promote-reviewed") {
+    const result = await promoteReviewedProposal({
+      workspaceRoot,
+      manifest,
+      expectedSourceSha256:
+        "a657d9e041a8e8167d989c720d46a13115cb7093bd84b31361cf1189fa63aa69",
+      expectedResponseId:
+        "resp_0140bfc950c6f7a2016a5f2f99573481949e93573600411b1b",
+      expectedProposalSemanticDigest:
+        "sha256:57e7e28de1474d6aa28493444e48fef6f2f8ac165c8a16cf76428016b0870796",
+    });
+    print({
+      status: "REVIEWED_COMPILER_ARTIFACT_PROMOTED",
+      outputSemanticDigest: result.output.provenance.outputSemanticDigest,
+      sourceSha256: result.sourceSha256,
+      wroteFixture: result.wroteFixture,
     });
     return;
   }

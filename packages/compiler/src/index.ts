@@ -9,6 +9,7 @@ export * from "./manifest.ts";
 export * from "./openai-transport.ts";
 export * from "./path-policy.ts";
 export * from "./prompt.ts";
+export * from "./promotion.ts";
 export * from "./recorded-transport.ts";
 export * from "./registry.ts";
 export * from "./semantic-diagnostics.ts";
